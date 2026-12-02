@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <rect x="13" y="13" width="230" height="230" rx="53" fill="#182128" stroke="#2A3844" stroke-width="2"/>
-  <path d="M 128 134 L 128 168 M 72 168 L 72 154 Q 72 148 78 148 L 178 148 Q 184 148 184 154 L 184 168" fill="none" stroke="#22C55E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  <polygon points="52,44 204,44 186,66 140,66 140,126 128,137 116,126 116,66 70,66" fill="#FFFFFF"/>
-  <polygon points="66,76 105,76 105,127 66,102 85,89" fill="#22C55E"/>
-  <polygon points="190,76 151,76 151,127 190,102 171,89" fill="#22C55E"/>
-  <rect x="52" y="164" width="40" height="44" rx="11" fill="#FFFFFF"/>
-  <rect x="108" y="164" width="40" height="44" rx="11" fill="#FFFFFF"/>
-  <rect x="164" y="164" width="40" height="44" rx="11" fill="#FFFFFF"/>
+  <rect x="13" y="13" width="230" height="230" rx="53" fill="#1C242F" stroke="#2E3B4E" stroke-width="2"/>
+  <g transform="translate(128 128) scale(0.78) translate(-128 -128)">
+    <g transform="translate(128 112) scale(0.42) translate(-175 -175)">
+      <path d="M85,121V67h18v54l-9,9L85,121z M247,121V67h18v54l-9,9L247,121z M13,31l36,36v54l27,27l-27,27v27l36,36V175l9-9l9,9v72l36,36V175l-27-27l27-27V67h18v234l18,18l18-18V67h18v54l27,27l-27,27v108l36-36V175l9-9l9,9v63l36-36v-27l-27-27l27-27V67l36-36H13z" fill="#FFFFFF"/>
+    </g>
+    <rect x="52" y="176" width="38" height="26" rx="9" fill="#45A8F5" opacity="0.65"/>
+    <rect x="109" y="184" width="38" height="26" rx="9" fill="#45A8F5"/>
+    <rect x="166" y="176" width="38" height="26" rx="9" fill="#45A8F5" opacity="0.65"/>
+  </g>
 </svg>
