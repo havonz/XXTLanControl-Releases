@@ -11,9 +11,10 @@ interface Props {
   description: string;
   lang?: string;
   alternates?: AlternateLink[];
+  faviconHref?: string;
 }
 
-const { title, description, lang = 'zh-CN', alternates = [] } = Astro.props;
+const { title, description, lang = 'zh-CN', alternates = [], faviconHref = '/logo.svg' } = Astro.props;
 const absoluteURL = (href: string) => new URL(href, Astro.site);
 ---
 
@@ -24,14 +25,65 @@ const absoluteURL = (href: string) => new URL(href, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={faviconHref} />
     {alternates.map((alternate) => (
       <link rel="alternate" hreflang={alternate.lang} href={absoluteURL(alternate.href)} />
     ))}
     {alternates.length > 0 && (
       <link rel="alternate" hreflang="x-default" href={absoluteURL(alternates[0].href)} />
     )}
+    <script is:inline>
+      (() => {
+        const key = 'xxtouch.release.theme.v1';
+        let theme = '';
+        try {
+          const saved = window.localStorage.getItem(key);
+          if (saved === 'light' || saved === 'dark') theme = saved;
+        } catch {}
+        if (!theme) {
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body class="min-h-full font-sans antialiased">
     <slot />
+    <script>
+      (() => {
+        // 全局主题切换（顶部导航与控制台演示窗口共享联动）
+        const themeKey = 'xxtouch.release.theme.v1';
+        const toggleTheme = () => {
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          try { window.localStorage.setItem(themeKey, next); } catch {}
+        };
+        for (const btn of document.querySelectorAll('[data-theme-toggle]')) {
+          btn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            toggleTheme();
+          });
+        }
+
+        // 语言偏好持久化与外部点击收起
+        const languageMenu = document.querySelector('[data-language-preference-key]');
+        const languageDetails = document.querySelector('[data-language-details]');
+        const languagePreferenceKey = languageMenu?.getAttribute('data-language-preference-key');
+        if (languageMenu && languagePreferenceKey) {
+          for (const link of languageMenu.querySelectorAll('[data-language-locale]')) {
+            link.addEventListener('click', () => {
+              const selectedLocale = link.getAttribute('data-language-locale');
+              if (!selectedLocale) return;
+              try { window.localStorage.setItem(languagePreferenceKey, selectedLocale); } catch {}
+            });
+          }
+        }
+        document.addEventListener('click', (event) => {
+          if (languageDetails?.hasAttribute('open') && !languageDetails.contains(event.target)) {
+            languageDetails.removeAttribute('open');
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

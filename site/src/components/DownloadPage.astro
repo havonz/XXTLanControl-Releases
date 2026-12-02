@@ -1,0 +1,459 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import latest from '../generated/latest-release.json';
+import {
+  docsPathForLocale,
+  siteCopy,
+  siteLocaleOrder,
+  sitePathForLocale,
+  type SiteLocale
+} from '../i18n';
+
+interface Props {
+  locale?: SiteLocale;
+}
+
+const { locale = 'zh-CN' } = Astro.props;
+const text = siteCopy[locale];
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const withBase = (segment = '') => `${base}${segment.replace(/^\//, '')}`;
+const logoSrc = withBase('logo.svg');
+const alternates = siteLocaleOrder.map((alternateLocale) => ({
+  lang: alternateLocale,
+  href: withBase(sitePathForLocale(alternateLocale, 'download'))
+}));
+
+const releaseVersion = latest.version || '-';
+const assets = Array.isArray(latest.assets) ? latest.assets : [];
+
+const formatReleaseDateTime = (raw?: string): string => {
+  if (!raw) return '';
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getUTCFullYear()}/${pad(date.getUTCMonth() + 1)}/${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
+};
+
+const formatSize = (bytes?: number) => {
+  if (!bytes || !Number.isFinite(bytes)) return '';
+  const mb = bytes / (1024 * 1024);
+  return `${mb.toFixed(1)} MB`;
+};
+
+const findAsset = (needle: string) =>
+  assets.find((a) => `${a.platform || ''} ${a.name || ''}`.toLowerCase().includes(needle));
+
+const macAsset = findAsset('macos');
+const winAsset = findAsset('windows');
+const linuxAmd64Asset = findAsset('amd64');
+const linuxArm64Asset = findAsset('arm64');
+
+const publishedAtFormatted = formatReleaseDateTime(latest.publishedAt || latest.buildTime);
+const docsHomeUrl = withBase(docsPathForLocale(locale));
+
+const dockerSnippets = {
+  compose: `curl -LO https://raw.githubusercontent.com/havonz/XXTLanControl-Releases/main/docker-compose.yml
+docker compose up -d`,
+  ghcr: `docker run -d \\
+  --name xxtlancontrol \\
+  -p 46990:46990 \\
+  -p 31500:31500/udp \\
+  -v xxtlancontrol-data:/app/data \\
+  --restart unless-stopped \\
+  ghcr.io/havonz/xxtlancontrol:${releaseVersion === '-' ? 'latest' : releaseVersion}`,
+  hub: `docker run -d \\
+  --name xxtlancontrol \\
+  -p 46990:46990 \\
+  -p 31500:31500/udp \\
+  -v xxtlancontrol-data:/app/data \\
+  --restart unless-stopped \\
+  havonz/xxtlancontrol:${releaseVersion === '-' ? 'latest' : releaseVersion}`
+};
+---
+
+<BaseLayout
+  title={text.downloadPageTitle}
+  description={text.downloadPageDescription}
+  lang={locale}
+  alternates={alternates}
+  faviconHref={logoSrc}
+>
+  <SiteHeader locale={locale} currentPage="download" releaseUrl={latest.releaseUrl} />
+
+  <main class="dl-page-main" data-download-page>
+    <section class="dl-hero">
+      <h1 class="dl-hero-title">{text.dlHeroTitle}</h1>
+      <p class="dl-hero-sub">{text.dlHeroSubtitle}</p>
+      <div class="dl-version-meta">
+        <code class="dl-version-chip">{releaseVersion}</code>
+        {publishedAtFormatted && <span class="dl-date-text">{publishedAtFormatted}</span>}
+      </div>
+    </section>
+
+    <!-- 桌面与服务器应用（Qoder 风格：左平台列表 + 右迷你预览） -->
+    <section class="dl-section">
+      <h2 class="dl-section-label">{text.dlSectionDesktop}</h2>
+
+      {assets.length === 0 ? (
+        <div class="dl-empty">{text.noAssets}</div>
+      ) : (
+        <div class="dl-split-card">
+          <div class="dl-split-left">
+            <div class="dl-app-head">
+              <img src={logoSrc} alt="" width="34" height="34" class="dl-app-icon" />
+              <div>
+                <h3 class="dl-app-title">{text.dlCardTitle}</h3>
+                <p class="dl-app-desc">{text.dlCardDesc}</p>
+              </div>
+            </div>
+
+            <div class="dl-inline-links">
+              <a href={docsHomeUrl}>{text.dlLearnMore} →</a>
+              <a href={latest.releaseUrl} target="_blank" rel="noopener noreferrer">{text.dlReleaseNotes} ↗</a>
+            </div>
+
+            <!-- 紧凑纵向平台选择器（无冗长文件名、无 SHA256 堆砌） -->
+            <div class="dl-platform-list">
+              {macAsset && (
+                <a
+                  href={macAsset.downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="dl-platform-row"
+                  data-os-row="macos"
+                >
+                  <div class="dl-row-left">
+                    <svg viewBox="0 0 24 24" class="dl-os-svg" fill="currentColor" aria-hidden="true">
+                      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3z" />
+                    </svg>
+                    <div class="dl-row-copy">
+                      <span class="dl-row-name">
+                        {text.dlMacLabel}
+                        <span class="dl-current-tag" hidden data-os-badge>{text.dlCurrentSystemBadge}</span>
+                      </span>
+                      <span class="dl-row-sub">{text.dlMacSub}</span>
+                    </div>
+                  </div>
+                  <div class="dl-row-right">
+                    <span class="dl-row-size">{formatSize(macAsset.sizeBytes)}</span>
+                    <svg viewBox="0 0 24 24" class="dl-arrow-svg" aria-hidden="true">
+                      <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                      <path d="M7 11l5 5l5 -5" />
+                      <path d="M12 4l0 12" />
+                    </svg>
+                  </div>
+                </a>
+              )}
+
+              {winAsset && (
+                <a
+                  href={winAsset.downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="dl-platform-row"
+                  data-os-row="windows"
+                >
+                  <div class="dl-row-left">
+                    <svg viewBox="0 0 24 24" class="dl-os-svg" fill="currentColor" aria-hidden="true">
+                      <path d="M3 5.557 10.354 4.5v7.075H3V5.557zm8.246-1.19L21 3v8.575h-9.754V4.367zM3 12.425h7.354V19.5L3 18.443v-6.018zm8.246 0H21V21l-9.754-1.367v-7.208z" />
+                    </svg>
+                    <div class="dl-row-copy">
+                      <span class="dl-row-name">
+                        {text.dlWinLabel}
+                        <span class="dl-current-tag" hidden data-os-badge>{text.dlCurrentSystemBadge}</span>
+                      </span>
+                      <span class="dl-row-sub">{text.dlWinSub}</span>
+                    </div>
+                  </div>
+                  <div class="dl-row-right">
+                    <span class="dl-row-size">{formatSize(winAsset.sizeBytes)}</span>
+                    <svg viewBox="0 0 24 24" class="dl-arrow-svg" aria-hidden="true">
+                      <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                      <path d="M7 11l5 5l5 -5" />
+                      <path d="M12 4l0 12" />
+                    </svg>
+                  </div>
+                </a>
+              )}
+
+              {(linuxAmd64Asset || linuxArm64Asset) && (
+                <div class="dl-linux-group" data-linux-group>
+                  <button
+                    type="button"
+                    class="dl-platform-row dl-platform-trigger"
+                    aria-expanded="false"
+                    data-os-row="linux"
+                    data-linux-toggle
+                  >
+                    <div class="dl-row-left">
+                      <svg viewBox="0 0 24 24" class="dl-os-svg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="14" rx="2.5" />
+                        <path d="M7 9l3 2.5L7 14" />
+                        <path d="M12.5 14H17" />
+                        <path d="M8 21h8" />
+                        <path d="M12 18v3" />
+                      </svg>
+                      <div class="dl-row-copy">
+                        <span class="dl-row-name">
+                          {text.dlLinuxLabel}
+                          <span class="dl-current-tag" hidden data-os-badge>{text.dlCurrentSystemBadge}</span>
+                        </span>
+                        <span class="dl-row-sub">{text.dlLinuxSub}</span>
+                      </div>
+                    </div>
+                    <div class="dl-row-right">
+                      <svg viewBox="0 0 16 16" class="dl-chevron-svg" aria-hidden="true">
+                        <path d="m4 6 4 4 4-4" />
+                      </svg>
+                    </div>
+                  </button>
+
+                  <div class="dl-arch-popover" hidden data-linux-menu>
+                    {linuxAmd64Asset && (
+                      <a
+                        href={linuxAmd64Asset.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="dl-arch-item"
+                      >
+                        <span>{text.dlLinuxAmd64}</span>
+                        <span class="dl-arch-right">
+                          <span class="dl-row-size">{formatSize(linuxAmd64Asset.sizeBytes)}</span>
+                          <svg viewBox="0 0 24 24" class="dl-arrow-svg" aria-hidden="true">
+                            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                            <path d="M7 11l5 5l5 -5" />
+                            <path d="M12 4l0 12" />
+                          </svg>
+                        </span>
+                      </a>
+                    )}
+                    {linuxArm64Asset && (
+                      <a
+                        href={linuxArm64Asset.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="dl-arch-item"
+                      >
+                        <span>{text.dlLinuxArm64}</span>
+                        <span class="dl-arch-right">
+                          <span class="dl-row-size">{formatSize(linuxArm64Asset.sizeBytes)}</span>
+                          <svg viewBox="0 0 24 24" class="dl-arrow-svg" aria-hidden="true">
+                            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                            <path d="M7 11l5 5l5 -5" />
+                            <path d="M12 4l0 12" />
+                          </svg>
+                        </span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <!-- 右侧：纯网页渲染的精巧控制台缩略预览 -->
+          <div class="dl-split-right" aria-hidden="true">
+            <div class="mini-console">
+              <div class="mini-console-head">
+                <div class="mini-brand">
+                  <img src={logoSrc} alt="" width="16" height="16" class="mini-logo" />
+                  <span>XXTLanControl</span>
+                  <span class="mini-ver">{releaseVersion}</span>
+                </div>
+                <div class="mini-dots"><span></span><span></span><span></span></div>
+              </div>
+              <div class="mini-toolbar">
+                <span class="mini-pill"></span>
+                <span class="mini-pill"></span>
+                <span class="mini-pill"></span>
+                <span class="mini-pill mini-pill-primary"></span>
+              </div>
+              <div class="mini-body">
+                <div class="mini-sidebar">
+                  <div class="mini-grp is-on"></div>
+                  <div class="mini-grp"></div>
+                  <div class="mini-grp"></div>
+                </div>
+                <div class="mini-table">
+                  <div class="mini-tr is-sel">
+                    <span class="mini-dot is-green"></span>
+                    <span>12-16-6-1</span>
+                    <span class="mini-ip">192.168.11.114</span>
+                  </div>
+                  <div class="mini-tr is-sel">
+                    <span class="mini-dot is-green"></span>
+                    <span>7P-15-8-5</span>
+                    <span class="mini-ip">192.168.11.183</span>
+                  </div>
+                  <div class="mini-tr">
+                    <span class="mini-dot"></span>
+                    <span>SE2-14-8-1</span>
+                    <span class="mini-ip">192.168.11.193</span>
+                  </div>
+                  <div class="mini-tr">
+                    <span class="mini-dot is-green"></span>
+                    <span>SE2-16-1-1</span>
+                    <span class="mini-ip">192.168.11.132</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <!-- Docker 容器部署（Qoder CLI 同款清爽命令卡） -->
+    <section class="dl-section">
+      <h2 class="dl-section-label">{text.dlSectionDocker}</h2>
+      <div class="dl-docker-card" data-docker-card>
+        <div class="dl-docker-top">
+          <p class="dl-docker-desc">{text.dlDockerDesc}</p>
+          <div class="segmented-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="true" class="segmented-tab is-active" data-docker-tab="compose">
+              {text.dlDockerComposeTab}
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="segmented-tab" data-docker-tab="ghcr">
+              {text.dlDockerGhcrTab}
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="segmented-tab" data-docker-tab="hub">
+              {text.dlDockerHubTab}
+            </button>
+          </div>
+        </div>
+
+        <div class="docker-code-shell">
+          <pre class="docker-code" data-docker-panel="compose"><code>{dockerSnippets.compose}</code></pre>
+          <pre class="docker-code" data-docker-panel="ghcr" hidden><code>{dockerSnippets.ghcr}</code></pre>
+          <pre class="docker-code" data-docker-panel="hub" hidden><code>{dockerSnippets.hub}</code></pre>
+          <button
+            type="button"
+            class="docker-copy-btn"
+            data-docker-copy
+            data-default={text.copyBtn}
+            data-success={text.copiedBtn}
+            data-manual={text.copyManuallyPrompt}
+          >
+            {text.copyBtn}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 极简启动说明 + 底部纯文本辅助链接 -->
+    <section class="dl-section">
+      <h2 class="dl-section-label">{text.dlSectionQuickStart}</h2>
+      <div class="dl-quick-grid">
+        {text.quickDeployItems.map((item) => (
+          <div class="dl-quick-item">
+            <h3 class="dl-quick-title">{item.platform}</h3>
+            <p class="dl-quick-text">{item.summary}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="dl-subtle-links">
+        <span>{text.dlGithubMirrorNote}</span>
+        <a href={latest.releaseUrl} target="_blank" rel="noopener noreferrer">{text.dlReleaseNotes} ↗</a>
+        <span aria-hidden="true">·</span>
+        <a href={latest.historyUrl} target="_blank" rel="noopener noreferrer">{text.dlHistoryLink} ↗</a>
+        {latest.checksumsUrl && (
+          <>
+            <span aria-hidden="true">·</span>
+            <a href={latest.checksumsUrl} target="_blank" rel="noopener noreferrer">{text.dlChecksumsLink} ↗</a>
+          </>
+        )}
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter locale={locale} historyUrl={latest.historyUrl} />
+
+  <script>
+    (() => {
+      // 1. 高亮当前系统行
+      const ua = (navigator.userAgent || '').toLowerCase();
+      const plat = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '').toLowerCase();
+      let osKey = '';
+      if (plat.includes('mac') || ua.includes('mac os x') || ua.includes('macintosh')) osKey = 'macos';
+      else if (plat.includes('win') || ua.includes('windows')) osKey = 'windows';
+      else if (plat.includes('linux') || ua.includes('linux')) osKey = 'linux';
+
+      if (osKey) {
+        const row = document.querySelector(`[data-os-row="${osKey}"]`);
+        if (row) {
+          row.classList.add('is-primary');
+          const badge = row.querySelector('[data-os-badge]');
+          if (badge) badge.hidden = false;
+        }
+      }
+
+      // 2. Linux 二级架构浮层展开/收起
+      const linuxGroup = document.querySelector('[data-linux-group]');
+      const linuxToggle = document.querySelector('[data-linux-toggle]');
+      const linuxMenu = document.querySelector('[data-linux-menu]');
+      linuxToggle?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (!linuxMenu) return;
+        const opening = linuxMenu.hidden;
+        linuxMenu.hidden = !opening;
+        linuxToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        linuxGroup?.classList.toggle('is-open', opening);
+      });
+      document.addEventListener('click', (event) => {
+        if (linuxMenu && !linuxMenu.hidden && !linuxGroup?.contains(event.target)) {
+          linuxMenu.hidden = true;
+          linuxToggle?.setAttribute('aria-expanded', 'false');
+          linuxGroup?.classList.remove('is-open');
+        }
+      });
+
+      // 3. Docker 命令切换与一键复制
+      const dockerCard = document.querySelector('[data-docker-card]');
+      if (dockerCard) {
+        const tabs = Array.from(dockerCard.querySelectorAll('[data-docker-tab]'));
+        const panels = Array.from(dockerCard.querySelectorAll('[data-docker-panel]'));
+        let activeTab = 'compose';
+
+        for (const tab of tabs) {
+          tab.addEventListener('click', () => {
+            const target = tab.getAttribute('data-docker-tab');
+            if (!target) return;
+            activeTab = target;
+            for (const item of tabs) {
+              const active = item.getAttribute('data-docker-tab') === target;
+              item.classList.toggle('is-active', active);
+              item.setAttribute('aria-selected', active ? 'true' : 'false');
+            }
+            for (const panel of panels) {
+              panel.hidden = panel.getAttribute('data-docker-panel') !== target;
+            }
+          });
+        }
+
+        const copyBtn = dockerCard.querySelector('[data-docker-copy]');
+        copyBtn?.addEventListener('click', async () => {
+          const activePanel = panels.find((p) => p.getAttribute('data-docker-panel') === activeTab);
+          const value = activePanel?.textContent?.trim() || '';
+          if (!value) return;
+          const def = copyBtn.getAttribute('data-default') || 'Copy';
+          const ok = copyBtn.getAttribute('data-success') || 'Copied';
+          const promptText = copyBtn.getAttribute('data-manual') || 'Copy manually:';
+          try {
+            await navigator.clipboard.writeText(value);
+            copyBtn.textContent = ok;
+            copyBtn.classList.add('is-copied');
+            window.setTimeout(() => {
+              copyBtn.textContent = def;
+              copyBtn.classList.remove('is-copied');
+            }, 1400);
+          } catch {
+            window.prompt(promptText, value);
+          }
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

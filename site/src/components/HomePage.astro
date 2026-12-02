@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import ConsoleShowcase from './ConsoleShowcase.astro';
+import latest from '../generated/latest-release.json';
+import {
+  docsPathForLocale,
+  siteCopy,
+  siteLocaleOrder,
+  sitePathForLocale,
+  type SiteLocale
+} from '../i18n';
+
+interface Props {
+  locale?: SiteLocale;
+  detectLocale?: boolean;
+}
+
+const { locale = 'zh-CN', detectLocale = false } = Astro.props;
+const text = siteCopy[locale];
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const withBase = (segment = '') => `${base}${segment.replace(/^\//, '')}`;
+const logoSrc = withBase('logo.svg');
+const downloadPageHref = withBase(sitePathForLocale(locale, 'download'));
+const alternates = siteLocaleOrder.map((alternateLocale) => ({
+  lang: alternateLocale,
+  href: withBase(sitePathForLocale(alternateLocale))
+}));
+const languagePreferenceKey = 'xxtouch.release.locale.v1';
+const localePaths = Object.fromEntries(
+  siteLocaleOrder.map((alternateLocale) => [alternateLocale, withBase(sitePathForLocale(alternateLocale))])
+);
+
+const releaseVersion = latest.version || '-';
+const assets = Array.isArray(latest.assets) ? latest.assets : [];
+
+const findAssetUrl = (needle: string) => {
+  const hit = assets.find((a) => `${a.platform || ''} ${a.name || ''}`.toLowerCase().includes(needle));
+  return hit?.downloadUrl || '';
+};
+
+const platformUrls = {
+  macos: { label: text.dlMacLabel, url: findAssetUrl('macos') },
+  windows: { label: text.dlWinLabel, url: findAssetUrl('windows') },
+  'linux-amd64': { label: 'Linux AMD64', url: findAssetUrl('amd64') },
+  'linux-arm64': { label: 'Linux ARM64', url: findAssetUrl('arm64') }
+};
+---
+
+<BaseLayout
+  title={text.homeTitle}
+  description={text.homeDescription}
+  lang={locale}
+  alternates={alternates}
+  faviconHref={logoSrc}
+>
+  {detectLocale && (
+    <script is:inline data-language-redirect define:vars={{ languagePreferenceKey, localePaths }}>
+      (() => {
+        const supportedLocales = Object.keys(localePaths);
+        const supportedLocaleSet = new Set(supportedLocales);
+        let selectedLocale;
+
+        try {
+          const storedLocale = window.localStorage.getItem(languagePreferenceKey);
+          if (storedLocale && supportedLocaleSet.has(storedLocale)) {
+            selectedLocale = storedLocale;
+          } else if (storedLocale) {
+            window.localStorage.removeItem(languagePreferenceKey);
+          }
+        } catch {
+          // 存储不可用时仍应继续按浏览器语言选择。
+        }
+
+        const matchBrowserLocale = (language) => {
+          const normalized = typeof language === 'string'
+            ? language.trim().replace(/_/g, '-').toLowerCase()
+            : '';
+          if (!normalized) return undefined;
+          const parts = normalized.split('-');
+          const primaryLanguage = parts[0];
+          if (primaryLanguage === 'zh') {
+            if (parts.includes('hans')) return supportedLocaleSet.has('zh-CN') ? 'zh-CN' : undefined;
+            if (parts.includes('hant') || parts.some((part) => ['tw', 'hk', 'mo'].includes(part))) {
+              return supportedLocaleSet.has('zh-TW') ? 'zh-TW' : undefined;
+            }
+            return supportedLocaleSet.has('zh-CN') ? 'zh-CN' : undefined;
+          }
+          const exactLocale = supportedLocales.find((candidate) => candidate.toLowerCase() === normalized);
+          return exactLocale || supportedLocales.find(
+            (candidate) => candidate.toLowerCase().split('-')[0] === primaryLanguage
+          );
+        };
+
+        if (!selectedLocale) {
+          const browserLanguages = [];
+          try {
+            for (const language of navigator.languages || []) {
+              if (typeof language === 'string' && !browserLanguages.includes(language)) {
+                browserLanguages.push(language);
+              }
+            }
+            if (typeof navigator.language === 'string' && !browserLanguages.includes(navigator.language)) {
+              browserLanguages.push(navigator.language);
+            }
+          } catch {}
+
+          for (const language of browserLanguages) {
+            selectedLocale = matchBrowserLocale(language);
+            if (selectedLocale) break;
+          }
+        }
+
+        selectedLocale ||= supportedLocaleSet.has('en-US') ? 'en-US' : supportedLocales[0];
+        const targetPath = localePaths[selectedLocale];
+        if (!targetPath) return;
+
+        const targetURL = new URL(targetPath, window.location.origin);
+        targetURL.search = window.location.search;
+        targetURL.hash = window.location.hash;
+        const normalizePathname = (pathname) => pathname.endsWith('/') ? pathname : `${pathname}/`;
+        if (normalizePathname(targetURL.pathname) !== normalizePathname(window.location.pathname)) {
+          window.location.replace(`${targetURL.pathname}${targetURL.search}${targetURL.hash}`);
+        }
+      })();
+    </script>
+  )}
+
+  <SiteHeader locale={locale} currentPage="home" releaseUrl={latest.releaseUrl} />
+
+  <main class="home-main">
+    <!-- Hero 首屏（极简大留白 + 胶囊双 CTA） -->
+    <section class="hero-section">
+      <h1 class="hero-title">
+        <span>{text.heroHeadingLine1}</span>
+        <span class="hero-title-sub">{text.heroHeadingLine2}</span>
+      </h1>
+
+      <p class="hero-subtitle">{text.heroSubtitle}</p>
+
+      <div class="hero-cta-row">
+        <a
+          href={downloadPageHref}
+          class="pill-btn pill-btn-primary"
+          data-smart-download
+          data-detected-tpl={text.heroDownloadDetected}
+        >
+          <svg viewBox="0 0 24 24" class="pill-btn-svg" aria-hidden="true">
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+            <path d="M7 11l5 5l5 -5" />
+            <path d="M12 4l0 12" />
+          </svg>
+          <span data-smart-download-label>{text.heroDownloadNow}</span>
+        </a>
+
+        <a href={downloadPageHref} class="pill-btn pill-btn-outline">
+          <span>{text.heroAllDownloads}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 首屏核心：高还原真实交互的 XXTLanControl 主界面 -->
+    <ConsoleShowcase
+      locale={locale}
+      version={releaseVersion}
+      logoSrc={logoSrc}
+      tryHintPrefix={text.tryHintPrefix}
+      tryHints={text.tryHints}
+    />
+
+    <!-- 核心能力 Bento 网格（Qoder 风格大留白与清晰层次） -->
+    <section id="features" class="features-section">
+      <div class="section-intro">
+        <p class="section-eyebrow">{text.featuresEyebrow}</p>
+        <h2 class="section-heading">{text.featuresTitle}</h2>
+        <p class="section-desc">{text.featuresSubtitle}</p>
+      </div>
+
+      <div class="bento-grid">
+        {text.features.map((feat, idx) => (
+          <article class={`bento-card ${idx === 0 ? 'bento-card-accent' : ''}`}>
+            <p class="bento-eyebrow">{feat.eyebrow}</p>
+            <h3 class="bento-title">{feat.title}</h3>
+            <p class="bento-desc">{feat.desc}</p>
+            <a
+              href={withBase(docsPathForLocale(locale, feat.docPath))}
+              class="bento-link"
+            >
+              <span>{feat.docLabel}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 底部收束 CTA -->
+    <section class="bottom-cta">
+      <h2 class="bottom-cta-title">{text.bottomCtaTitle}</h2>
+      <p class="bottom-cta-sub">{text.bottomCtaSubtitle}</p>
+      <div class="hero-cta-row">
+        <a
+          href={downloadPageHref}
+          class="pill-btn pill-btn-primary"
+          data-smart-download
+          data-detected-tpl={text.heroDownloadDetected}
+        >
+          <svg viewBox="0 0 24 24" class="pill-btn-svg" aria-hidden="true">
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+            <path d="M7 11l5 5l5 -5" />
+            <path d="M12 4l0 12" />
+          </svg>
+          <span data-smart-download-label>{text.heroDownloadNow}</span>
+        </a>
+        <a href={downloadPageHref} class="pill-btn pill-btn-outline">
+          <span>{text.heroAllDownloads}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter locale={locale} historyUrl={latest.historyUrl} />
+
+  <script type="application/json" id="home-platform-urls" set:html={JSON.stringify(platformUrls)}></script>
+
+  <script>
+    (() => {
+      // 智能识别访客系统，直连下载按钮
+      const dataEl = document.getElementById('home-platform-urls');
+      if (dataEl?.textContent) {
+        const urls = JSON.parse(dataEl.textContent);
+        const ua = (navigator.userAgent || '').toLowerCase();
+        const plat = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '').toLowerCase();
+        let key = '';
+        if (plat.includes('mac') || ua.includes('mac os x') || ua.includes('macintosh')) key = 'macos';
+        else if (plat.includes('win') || ua.includes('windows')) key = 'windows';
+        else if (plat.includes('linux') || ua.includes('linux')) {
+          key = ua.includes('arm64') || ua.includes('aarch64') ? 'linux-arm64' : 'linux-amd64';
+        }
+        const hit = key ? urls[key] : null;
+        if (hit?.url) {
+          for (const btn of document.querySelectorAll('[data-smart-download]')) {
+            btn.setAttribute('href', hit.url);
+            btn.setAttribute('target', '_blank');
+            btn.setAttribute('rel', 'noopener noreferrer');
+            const tpl = btn.getAttribute('data-detected-tpl') || '{platform}';
+            const label = btn.querySelector('[data-smart-download-label]');
+            if (label) label.textContent = tpl.replace('{platform}', hit.label);
+          }
+        }
+      }
+    })();
+  </script>
+</BaseLayout>

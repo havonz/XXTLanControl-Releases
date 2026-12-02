@@ -1,0 +1,1002 @@
+---
+import { consoleDemoCopy } from '../data/consoleDiagramI18n';
+import { docsPathForLocale, siteLocaleMeta, type SiteLocale } from '../i18n';
+
+interface Props {
+  locale: SiteLocale;
+  version: string;
+  logoSrc: string;
+  tryHintPrefix: string;
+  tryHints: string[];
+}
+
+const { locale, version, logoSrc, tryHintPrefix, tryHints } = Astro.props;
+const t = consoleDemoCopy[locale];
+const nativeLang = siteLocaleMeta[locale].nativeLabel;
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const docsHomeUrl = `${base}${docsPathForLocale(locale).replace(/^\//, '')}`;
+
+const initialGroups = [
+  { id: 'group-a', name: t.groupA, script: t.scripts[0], deviceIds: ['d1', 'd2', 'd3'] },
+  { id: 'group-b', name: t.groupB, script: t.scripts[1], deviceIds: ['d4', 'd5'] },
+  { id: 'group-c', name: t.groupC, script: '', deviceIds: ['d6'] }
+];
+
+const initialDevices = [
+  { id: 'd1', name: '12-16-6-1', ip: '192.168.11.114', running: true, pkg: t.pkgRoothide, ver: '1.3.8-20260511', op: null, log1: t.logs[0], log2: t.logs2[0], selected: true },
+  { id: 'd2', name: '7P-15-8-5', ip: '192.168.11.183', running: true, pkg: t.pkgTrollstore, ver: '1.3.8-20260511', op: null, log1: t.logs[1], log2: t.logs2[1], selected: true },
+  { id: 'd3', name: 'SE2-14-8-1', ip: '192.168.11.193', running: false, pkg: t.pkgTrollstore, ver: '1.3.8-20260511', op: null, log1: t.logs[2], log2: t.logs2[2], selected: false },
+  { id: 'd4', name: '8-14-3-0', ip: '192.168.11.128', running: false, pkg: t.pkgRootful, ver: '1.3.8-20260511', op: null, log1: t.logs[3], log2: t.logs2[3], selected: false },
+  { id: 'd5', name: 'SE2-16-1-1', ip: '192.168.11.132', running: true, pkg: t.pkgRootless, ver: '1.3.8-20260511', op: null, log1: t.logs[4], log2: t.logs2[4], selected: false },
+  { id: 'd6', name: 'X-16.2', ip: '192.168.11.246', running: false, pkg: t.pkgTrollstore, ver: '1.3.8-20260511', op: null, log1: t.logs[5], log2: t.logs2[5], selected: false }
+];
+
+const clientData = {
+  copy: t,
+  groups: initialGroups,
+  devices: initialDevices,
+  scripts: [
+    { path: '', name: t.selectedOnDevice, configurable: false },
+    { path: 's1', name: t.scripts[0], configurable: true },
+    { path: 's2', name: t.scripts[1], configurable: true },
+    { path: 's3', name: t.scripts[2], configurable: false }
+  ]
+};
+---
+
+<div class="console-showcase-wrap" id="preview">
+  <div class="console-window" data-console-demo aria-label={t.brandTitle}>
+    <!-- 顶部栏 -->
+    <div class="cw-header">
+      <div class="cw-brand">
+        <img src={logoSrc} alt="" width="24" height="24" class="cw-brand-icon" />
+        <span class="cw-brand-title">{t.brandTitle}</span>
+        <span class="cw-version-badge">{version}</span>
+      </div>
+      <div class="cw-header-right">
+        <button type="button" class="cw-icon-btn" title={t.systemSettings} aria-label={t.systemSettings} data-cw-modal-open="settings">
+          <svg viewBox="0 0 24 24" class="cw-svg"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></svg>
+        </button>
+        <span class="cw-sep"></span>
+        <button type="button" class="cw-icon-btn" title={t.themeLabel} aria-label={t.themeLabel} data-theme-toggle>
+          <svg viewBox="0 0 24 24" class="cw-svg theme-icon-sun"><path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></svg>
+          <svg viewBox="0 0 24 24" class="cw-svg theme-icon-moon"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg>
+        </button>
+        <span class="cw-sep"></span>
+        <span class="cw-lang-indicator">
+          <span class="cw-muted">{t.langLabel}</span>
+          <span>{nativeLang}</span>
+          <span class="cw-caret">▾</span>
+        </span>
+        <span class="cw-sep"></span>
+        <a href={docsHomeUrl} class="cw-icon-btn" title={t.docsLabel} aria-label={t.docsLabel}>
+          <svg viewBox="0 0 24 24" class="cw-svg"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6l0 13" /><path d="M12 6l0 13" /><path d="M21 6l0 13" /></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- 主体区 -->
+    <div class="cw-main">
+      <!-- 上方两行动作条卡片（复刻 ActionBarPanel 真实结构） -->
+      <div class="cw-card cw-action-panel">
+        <div class="cw-action-row">
+          <div class="cw-action-group">
+            <button type="button" class="cw-btn" data-cw-modal-open="scheduler">
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M11.5 21h-5.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h16" /><path d="M15 19l2 2l4 -4" /></svg>
+              <span>{t.scheduler}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-modal-open="kvdb">
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M12 4l-8 4l8 4l8 -4l-8 -4" /><path d="M4 12l8 4l8 -4" /><path d="M4 16l8 4l8 -4" /></svg>
+              <span>{t.kvdb}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-modal-open="tabledb">
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></svg>
+              <span>{t.tabledb}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-modal-open="fileManager">
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" /></svg>
+              <span>{t.fileManager}</span>
+            </button>
+          </div>
+          <div class="cw-action-group">
+            <button type="button" class="cw-btn" data-cw-modal-open="upload" data-needs-selection>
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /><path d="M7 9l5 -5l5 5" /><path d="M12 4l0 12" /></svg>
+              <span>{t.uploadScript}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-modal-open="select" data-needs-selection>
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8" /><path d="M14 19l2 2l4 -4" /></svg>
+              <span>{t.selectScript}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-op="unlock" data-needs-selection>
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M5 11m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /><path d="M12 16m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M8 11v-5a4 4 0 0 1 8 0" /></svg>
+              <span>{t.unlockScreen}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-op="lock" data-needs-selection>
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" /></svg>
+              <span>{t.lockScreen}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cw-action-row">
+          <div class="cw-action-group">
+            <!-- 脚本下拉选择器（纯脚本名，无 / main.lua） -->
+            <div class="cw-select-wrap" data-cw-script-wrap>
+              <button type="button" class="cw-select-trigger" aria-haspopup="listbox" aria-expanded="false" data-cw-script-trigger>
+                <span data-cw-script-label>{t.scripts[0]}</span>
+                <span class="cw-caret">▼</span>
+              </button>
+              <div class="cw-dropdown-menu" role="listbox" hidden data-cw-script-menu>
+                {clientData.scripts.map((sc) => (
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={sc.path === 's1' ? 'true' : 'false'}
+                    class={`cw-dropdown-item ${sc.path === 's1' ? 'is-selected' : ''}`}
+                    data-cw-script-opt={sc.path}
+                  >
+                    <span class="cw-dropdown-check">{sc.path === 's1' ? '✓' : ''}</span>
+                    <span>{sc.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button type="button" class="cw-btn" data-cw-config-btn data-cw-modal-open="config">
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M4 6l8 0" /><path d="M16 6l4 0" /><path d="M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M4 12l2 0" /><path d="M10 12l10 0" /><path d="M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M4 18l11 0" /><path d="M19 18l1 0" /></svg>
+              <span>{t.config}</span>
+            </button>
+          </div>
+
+          <div class="cw-action-group">
+            <button type="button" class="cw-btn cw-btn-primary" data-cw-op="launch" data-needs-selection>
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M7 4v16l13 -8z" /></svg>
+              <span>{t.launchScript}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-op="stop" data-needs-selection>
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M5 5m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /></svg>
+              <span>{t.stopScript}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-modal-open="batchRemote" data-needs-selection>
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M12 5h3.5a5 5 0 0 1 0 10h-5.5l-4.015 4.227a2.3 2.3 0 0 1 -3.923 -2.035l1.634 -8.173a5 5 0 0 1 4.904 -4.019h3.4z" /><path d="M14 15l4.07 4.284a2.3 2.3 0 0 0 3.925 -2.023l-1.6 -8.232" /></svg>
+              <span>{t.batchRemote}</span>
+            </button>
+            <button type="button" class="cw-btn cw-hide-sm" data-cw-modal-open="picker">
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M11 7l6 6" /><path d="M4 16l11.7 -11.7a1 1 0 0 1 1.4 0l2.6 2.6a1 1 0 0 1 0 1.4l-11.7 11.7h-4v-4z" /></svg>
+              <span>{t.pickerWorkbench}</span>
+            </button>
+
+            <div class="cw-more-wrap" data-cw-more-wrap>
+              <button type="button" class="cw-btn" aria-haspopup="menu" aria-expanded="false" data-cw-more-trigger>
+                <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg>
+                <span>{t.moreActions}</span>
+              </button>
+              <div class="cw-dropdown-menu cw-dropdown-right" role="menu" hidden data-cw-more-menu>
+                <button type="button" class="cw-dropdown-item" data-cw-op="status">{t.menuAuthCheck}</button>
+                <button type="button" class="cw-dropdown-item" data-cw-op="status">{t.menuBatchAuth}</button>
+                <button type="button" class="cw-dropdown-item" data-cw-op="unlock">{t.menuBrightness}</button>
+                <button type="button" class="cw-dropdown-item" data-cw-op="stop">{t.menuPause}</button>
+                <button type="button" class="cw-dropdown-item" data-cw-op="launch">{t.menuResume}</button>
+                <button type="button" class="cw-dropdown-item" data-cw-op="stop">{t.menuReboot}</button>
+                <div class="cw-menu-divider"></div>
+                <button type="button" class="cw-dropdown-item" data-cw-modal-open="settings">{t.menuCustomize}</button>
+              </div>
+            </div>
+
+            <span class="cw-sep cw-hide-sm"></span>
+            <span class="cw-drag-bars cw-hide-sm" aria-hidden="true">☰</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主内容左右双栏 -->
+      <div class="cw-split">
+        <!-- 左侧分组列表（真实三行结构 + 分组多选设置） -->
+        <aside class="cw-card cw-sidebar">
+          <div class="cw-sidebar-toolbar">
+            <button type="button" class="cw-btn" data-cw-modal-open="newGroup">
+              <svg viewBox="0 0 24 24" class="cw-svg-xs"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></svg>
+              <span>{t.newGroup}</span>
+            </button>
+            <div class="cw-popover-wrap" data-cw-grp-settings-wrap>
+              <button type="button" class="cw-btn cw-btn-icon" aria-expanded="false" data-cw-grp-settings-btn title={t.allowMulti}>
+                <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M3.5 5.5l1.5 1.5l2.5 -2.5" /><path d="M3.5 11.5l1.5 1.5l2.5 -2.5" /><path d="M3.5 17.5l1.5 1.5l2.5 -2.5" /><path d="M11 6l9 0" /><path d="M11 12l9 0" /><path d="M11 18l9 0" /></svg>
+              </button>
+              <div class="cw-dropdown-menu cw-settings-menu" hidden data-cw-grp-settings-menu>
+                <label class="cw-check-label">
+                  <input type="checkbox" checked data-cw-allow-multi />
+                  <span>{t.allowMulti}</span>
+                </label>
+                <label class="cw-check-label">
+                  <input type="checkbox" data-cw-lock-order />
+                  <span>{t.lockOrder}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <ul class="cw-group-list" data-cw-group-list>
+            <li class="cw-group-item is-checked" data-cw-group="__all__">
+              <div class="cw-group-head">
+                <span class="cw-checkbox is-checked" data-cw-gcheck>✓</span>
+                <span class="cw-group-title">{t.allDevices}</span>
+              </div>
+              <div class="cw-group-sub">{t.deviceCountTpl.replace('{n}', String(initialDevices.length))}</div>
+            </li>
+            {initialGroups.map((g) => (
+              <li class="cw-group-item" data-cw-group={g.id}>
+                <div class="cw-group-head">
+                  <span class="cw-checkbox" data-cw-gcheck></span>
+                  <span class="cw-group-title">{g.name}</span>
+                </div>
+                <div class="cw-group-sub">{t.deviceCountTpl.replace('{n}', String(g.deviceIds.length))}</div>
+                <div class="cw-group-sub">
+                  {g.script ? t.scriptBoundTpl.replace('{name}', g.script) : t.scriptNone}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </aside>
+
+        <!-- 右侧设备列表面板 -->
+        <section class="cw-card cw-devices-panel">
+          <!-- 第 1 行：DeviceToolbar -->
+          <div class="cw-toolbar-row">
+            <button type="button" class="cw-btn cw-btn-primary" data-cw-scan>
+              <svg viewBox="0 0 24 24" class="cw-svg-sm" data-cw-scan-icon><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M15.51 15.56a5 5 0 1 0 -3.51 1.44" /><path d="M18.832 17.86a9 9 0 1 0 -6.832 3.14" /><path d="M12 12v9" /></svg>
+              <span data-cw-scan-text>{t.scanRefresh}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-op="status">
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></svg>
+              <span>{t.requestStatus}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-modal-open="importDevices">
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg>
+              <span>{t.importDevices}</span>
+            </button>
+            <button type="button" class="cw-btn" data-cw-clear-all-btn>
+              <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M19 19h-11l-4 -4a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9 9" /><path d="M18 12.3l-6.3 -6.3" /></svg>
+              <span>{t.clearAllRecords}</span>
+            </button>
+          </div>
+
+          <!-- 第 2 行：ColumnManager 行（表头设置 | 反选 / 清除选择 / 已选 N 台） -->
+          <div class="cw-colbar-row">
+            <div class="cw-popover-wrap" data-cw-col-wrap>
+              <button type="button" class="cw-btn cw-btn-sm" aria-expanded="false" data-cw-col-btn>
+                <svg viewBox="0 0 24 24" class="cw-svg-xs"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z" /><path d="M10 10h11" /><path d="M10 3v18" /><path d="M9 10h-6" /></svg>
+                <span>{t.headerSettings}</span>
+              </button>
+              <div class="cw-dropdown-menu cw-settings-menu" hidden data-cw-col-menu>
+                <label class="cw-check-label"><input type="checkbox" checked data-cw-col-toggle="pkg" /><span>{t.colPkgtype}</span></label>
+                <label class="cw-check-label"><input type="checkbox" checked data-cw-col-toggle="ver" /><span>{t.colVersion}</span></label>
+                <label class="cw-check-label"><input type="checkbox" checked data-cw-col-toggle="op" /><span>{t.colOpmsg}</span></label>
+                <label class="cw-check-label"><input type="checkbox" checked data-cw-col-toggle="log1" /><span>{t.colLog1}</span></label>
+                <label class="cw-check-label"><input type="checkbox" checked data-cw-col-toggle="log2" /><span>{t.colLog2}</span></label>
+              </div>
+            </div>
+            <span class="cw-sep"></span>
+            <button type="button" class="cw-btn cw-btn-sm" data-cw-invert>{t.invertSelection}</button>
+            <button type="button" class="cw-btn cw-btn-sm" data-cw-clear-sel>{t.clearSelection}</button>
+            <span class="cw-sel-count" data-cw-sel-count>{t.selectedNTpl.replace('{n}', '2')}</span>
+          </div>
+
+          <!-- 真实表格 -->
+          <div class="cw-table-wrap">
+            <table class="cw-table">
+              <thead>
+                <tr>
+                  <th class="cw-th-check">
+                    <button type="button" class="cw-check-trigger" aria-label="Select all" data-cw-select-all>
+                      <span class="cw-checkbox is-indeterminate" data-cw-select-all-box>−</span>
+                    </button>
+                  </th>
+                  <th class="cw-th-sort" data-cw-sort="name">{t.colName} <span data-cw-sort-ind="name">▲</span></th>
+                  <th class="cw-th-sort" data-cw-sort="ip">{t.colIp} <span data-cw-sort-ind="ip"></span></th>
+                  <th class="cw-th-sort" data-cw-sort="running">{t.colStatus} <span data-cw-sort-ind="running"></span></th>
+                  <th data-cw-col="pkg">{t.colPkgtype}</th>
+                  <th data-cw-col="ver">{t.colVersion}</th>
+                  <th data-cw-col="op">{t.colOpmsg}</th>
+                  <th data-cw-col="log1">{t.colLog1}</th>
+                  <th data-cw-col="log2">{t.colLog2}</th>
+                </tr>
+              </thead>
+              <tbody data-cw-tbody>
+                {initialDevices.map((d) => (
+                  <tr class={`cw-row ${d.selected ? 'is-selected' : ''}`} data-cw-row={d.id}>
+                    <td class="cw-th-check"><span class={`cw-checkbox ${d.selected ? 'is-checked' : ''}`}>{d.selected ? '✓' : ''}</span></td>
+                    <td class="cw-cell-name">{d.name}</td>
+                    <td class="cw-cell-mono">{d.ip}</td>
+                    <td><span class={`cw-status-dot ${d.running ? 'is-running' : ''}`}></span></td>
+                    <td data-cw-col="pkg"><span class="cw-tag-info">{d.pkg}</span></td>
+                    <td data-cw-col="ver"><span class="cw-tag-info cw-cell-mono">{d.ver}</span></td>
+                    <td data-cw-col="op"></td>
+                    <td data-cw-col="log1"><span class="cw-log-pill">{d.log1}</span></td>
+                    <td data-cw-col="log2"><span class="cw-log-pill">{d.log2}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- 设备右键上下文菜单（真实 DeviceContextMenu） -->
+      <div class="cw-context-menu" hidden data-cw-ctx-menu role="menu">
+        <div class="cw-ctx-section" data-cw-ctx-title></div>
+        <button type="button" class="cw-dropdown-item" data-cw-ctx-action="remote">{t.ctxRemoteControl}</button>
+        <button type="button" class="cw-dropdown-item" data-cw-ctx-action="files">{t.ctxBrowseFiles}</button>
+        <button type="button" class="cw-dropdown-item" data-cw-ctx-action="picker">{t.ctxPickerSnapshot}</button>
+        <div class="cw-menu-divider"></div>
+        <button type="button" class="cw-dropdown-item" data-cw-ctx-action="copyName">{t.ctxCopyName}</button>
+        <button type="button" class="cw-dropdown-item" data-cw-ctx-action="copyIp">{t.ctxCopyIp}</button>
+        <button type="button" class="cw-dropdown-item" data-cw-ctx-action="batchRemote">{t.ctxAddToBatch}</button>
+      </div>
+
+      <!-- 悬浮窗口遮罩与容器 -->
+      <div class="cw-modal-backdrop" hidden data-cw-modal-backdrop></div>
+      <div class="cw-float-modal" hidden data-cw-modal>
+        <div class="cw-modal-head" data-cw-modal-head></div>
+        <div class="cw-modal-body" data-cw-modal-body></div>
+      </div>
+
+      <!-- 右下角悬浮任务中心 -->
+      <div class="cw-taskdock-anchor">
+        <div class="cw-task-popover" hidden data-cw-task-popover>
+          <div class="cw-task-item">
+            <div class="cw-task-row">
+              <span class="cw-task-title">{t.taskTransferTitle}</span>
+              <span class="cw-badge-ok">100%</span>
+            </div>
+            <div class="cw-task-bar"><span class="cw-task-bar-fill"></span></div>
+            <p class="cw-task-meta">{t.taskTransferMeta}</p>
+          </div>
+          <div class="cw-task-item">
+            <div class="cw-task-row">
+              <span class="cw-task-title">{t.taskAssistTitle}</span>
+              <button type="button" class="cw-task-approve" data-cw-assist-btn>{t.taskApproveBtn}</button>
+            </div>
+            <p class="cw-task-meta" data-cw-assist-meta>{t.taskAssistMeta}</p>
+          </div>
+        </div>
+        <button type="button" class="cw-taskdock-btn" aria-expanded="false" data-cw-task-toggle>
+          <svg viewBox="0 0 24 24" class="cw-svg-sm"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></svg>
+          <span>{t.taskCenter}</span>
+          <span class="cw-task-count" data-cw-task-count>2</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻盈交互提示条 -->
+  <div class="cw-try-strip">
+    <span class="cw-try-prefix">{tryHintPrefix}</span>
+    <div class="cw-try-chips">
+      {tryHints.map((hint) => (
+        <span class="cw-try-chip">{hint}</span>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="cw-demo-data" set:html={JSON.stringify(clientData)}></script>
+
+<script>
+  import { createConsoleModalController } from '../scripts/consoleModals';
+
+  (() => {
+    const root = document.querySelector('[data-console-demo]');
+    const dataNode = document.getElementById('cw-demo-data');
+    if (!root || !dataNode?.textContent) return;
+
+    const payload = JSON.parse(dataNode.textContent);
+    const copy = payload.copy;
+
+    const state = {
+      groups: payload.groups.map((g) => ({ ...g })),
+      devices: payload.devices.map((d) => ({ ...d })),
+      checkedGroups: new Set(['__all__']),
+      allowMulti: true,
+      selectedScriptPath: 's1',
+      sortKey: 'name',
+      sortAsc: true,
+      lastClickedIndex: -1,
+      visibleCols: new Set(['pkg', 'ver', 'op', 'log1', 'log2']),
+      activeModal: null,
+      assistDone: false,
+      configValues: { interval: 5, autoRetry: true, mode: 'safe' }
+    };
+
+    const groupListEl = root.querySelector('[data-cw-group-list]');
+    const tbody = root.querySelector('[data-cw-tbody]');
+    const selCountEl = root.querySelector('[data-cw-sel-count]');
+    const selectAllBtn = root.querySelector('[data-cw-select-all]');
+    const selectAllBox = root.querySelector('[data-cw-select-all-box]');
+    const clearAllBtn = root.querySelector('[data-cw-clear-all-btn]');
+    const scriptTrigger = root.querySelector('[data-cw-script-trigger]');
+    const scriptLabel = root.querySelector('[data-cw-script-label]');
+    const scriptMenu = root.querySelector('[data-cw-script-menu]');
+    const configBtn = root.querySelector('[data-cw-config-btn]');
+    const moreTrigger = root.querySelector('[data-cw-more-trigger]');
+    const moreMenu = root.querySelector('[data-cw-more-menu]');
+    const grpSettingsBtn = root.querySelector('[data-cw-grp-settings-btn]');
+    const grpSettingsMenu = root.querySelector('[data-cw-grp-settings-menu]');
+    const allowMultiInput = root.querySelector('[data-cw-allow-multi]');
+    const colBtn = root.querySelector('[data-cw-col-btn]');
+    const colMenu = root.querySelector('[data-cw-col-menu]');
+    const scanBtn = root.querySelector('[data-cw-scan]');
+    const scanIcon = root.querySelector('[data-cw-scan-icon]');
+    const scanText = root.querySelector('[data-cw-scan-text]');
+    const ctxMenu = root.querySelector('[data-cw-ctx-menu]');
+    const ctxTitle = root.querySelector('[data-cw-ctx-title]');
+    const modalBackdrop = root.querySelector('[data-cw-modal-backdrop]');
+    const modalEl = root.querySelector('[data-cw-modal]');
+    const modalHead = root.querySelector('[data-cw-modal-head]');
+    const modalBody = root.querySelector('[data-cw-modal-body]');
+    const taskToggle = root.querySelector('[data-cw-task-toggle]');
+    const taskPopover = root.querySelector('[data-cw-task-popover]');
+    const taskCount = root.querySelector('[data-cw-task-count]');
+    const assistBtn = root.querySelector('[data-cw-assist-btn]');
+    const assistMeta = root.querySelector('[data-cw-assist-meta]');
+
+    let ctxDevice = null;
+
+    const getVisibleDevices = () => {
+      let list;
+      if (state.checkedGroups.has('__all__') || state.checkedGroups.size === 0) {
+        list = [...state.devices];
+      } else {
+        const allowedIds = new Set();
+        for (const g of state.groups) {
+          if (state.checkedGroups.has(g.id)) {
+            for (const id of g.deviceIds) allowedIds.add(id);
+          }
+        }
+        list = state.devices.filter((d) => allowedIds.has(d.id));
+      }
+
+      list.sort((a, b) => {
+        let cmp = 0;
+        if (state.sortKey === 'running') {
+          cmp = Number(b.running) - Number(a.running);
+        } else {
+          cmp = String(a[state.sortKey] || '').localeCompare(String(b[state.sortKey] || ''));
+        }
+        return state.sortAsc ? cmp : -cmp;
+      });
+      return list;
+    };
+
+    const getSelectedVisible = () => getVisibleDevices().filter((d) => d.selected);
+
+    const resolveEffectiveScriptFor = (device) => {
+      // 复刻真实程序规则：勾选普通分组且绑定脚本时，分组绑定脚本优先覆盖顶部下拉
+      if (!state.checkedGroups.has('__all__')) {
+        for (const g of state.groups) {
+          if (state.checkedGroups.has(g.id) && g.script && g.deviceIds.includes(device.id)) {
+            return g.script;
+          }
+        }
+      }
+      const picked = payload.scripts.find((s) => s.path === state.selectedScriptPath);
+      return picked && picked.path ? picked.name : copy.scripts[0];
+    };
+
+    const syncColVisibility = () => {
+      for (const el of root.querySelectorAll('[data-cw-col]')) {
+        const col = el.getAttribute('data-cw-col');
+        el.hidden = !state.visibleCols.has(col);
+      }
+    };
+
+    const syncActionButtons = () => {
+      const hasSel = getSelectedVisible().length > 0;
+      for (const btn of root.querySelectorAll('[data-needs-selection]')) {
+        btn.disabled = !hasSel;
+      }
+      if (clearAllBtn) {
+        clearAllBtn.hidden = !state.checkedGroups.has('__all__');
+      }
+      const currentScript = payload.scripts.find((s) => s.path === state.selectedScriptPath);
+      if (configBtn) {
+        configBtn.hidden = !currentScript?.configurable;
+      }
+    };
+
+    const renderGroups = () => {
+      if (!groupListEl) return;
+      groupListEl.innerHTML = '';
+
+      const makeItem = (id, title, count, scriptSub) => {
+        const checked = state.checkedGroups.has(id);
+        const li = document.createElement('li');
+        li.className = `cw-group-item${checked ? ' is-checked' : ''}`;
+        li.setAttribute('data-cw-group', id);
+        li.innerHTML = `
+          <div class="cw-group-head">
+            <span class="cw-checkbox${checked ? ' is-checked' : ''}" data-cw-gcheck>${checked ? '✓' : ''}</span>
+            <span class="cw-group-title"></span>
+          </div>
+          <div class="cw-group-sub">${copy.deviceCountTpl.replace('{n}', String(count))}</div>
+          ${scriptSub !== null ? `<div class="cw-group-sub"></div>` : ''}
+        `;
+        li.querySelector('.cw-group-title').textContent = title;
+        if (scriptSub !== null) {
+          li.querySelectorAll('.cw-group-sub')[1].textContent = scriptSub;
+        }
+        li.addEventListener('click', () => {
+          closePopups();
+          toggleGroup(id);
+        });
+        return li;
+      };
+
+      groupListEl.appendChild(makeItem('__all__', copy.allDevices, state.devices.length, null));
+      for (const g of state.groups) {
+        const scriptLabelText = g.script ? copy.scriptBoundTpl.replace('{name}', g.script) : copy.scriptNone;
+        groupListEl.appendChild(makeItem(g.id, g.name, g.deviceIds.length, scriptLabelText));
+      }
+    };
+
+    const renderTable = () => {
+      if (!tbody) return;
+      const list = getVisibleDevices();
+      const selCount = list.filter((d) => d.selected).length;
+
+      if (selCountEl) {
+        selCountEl.textContent = copy.selectedNTpl.replace('{n}', String(selCount));
+      }
+      if (selectAllBox) {
+        const all = list.length > 0 && selCount === list.length;
+        const partial = selCount > 0 && selCount < list.length;
+        selectAllBox.classList.toggle('is-checked', all);
+        selectAllBox.classList.toggle('is-indeterminate', partial);
+        selectAllBox.textContent = all ? '✓' : partial ? '−' : '';
+      }
+
+      for (const ind of root.querySelectorAll('[data-cw-sort-ind]')) {
+        const key = ind.getAttribute('data-cw-sort-ind');
+        ind.textContent = key === state.sortKey ? (state.sortAsc ? '▲' : '▼') : '';
+      }
+
+      tbody.innerHTML = '';
+      list.forEach((dev, index) => {
+        const tr = document.createElement('tr');
+        tr.className = `cw-row${dev.selected ? ' is-selected' : ''}`;
+        tr.setAttribute('data-cw-row', dev.id);
+
+        const tdCheck = document.createElement('td');
+        tdCheck.className = 'cw-th-check';
+        const cb = document.createElement('span');
+        cb.className = `cw-checkbox${dev.selected ? ' is-checked' : ''}`;
+        cb.textContent = dev.selected ? '✓' : '';
+        tdCheck.appendChild(cb);
+
+        const tdName = document.createElement('td');
+        tdName.className = 'cw-cell-name';
+        tdName.textContent = dev.name;
+
+        const tdIp = document.createElement('td');
+        tdIp.className = 'cw-cell-mono';
+        tdIp.textContent = dev.ip;
+
+        const tdStatus = document.createElement('td');
+        const dot = document.createElement('span');
+        dot.className = `cw-status-dot${dev.running ? ' is-running' : ''}`;
+        tdStatus.appendChild(dot);
+
+        const tdPkg = document.createElement('td');
+        tdPkg.setAttribute('data-cw-col', 'pkg');
+        const pkgBadge = document.createElement('span');
+        pkgBadge.className = 'cw-tag-info';
+        pkgBadge.textContent = dev.pkg;
+        tdPkg.appendChild(pkgBadge);
+
+        const tdVer = document.createElement('td');
+        tdVer.setAttribute('data-cw-col', 'ver');
+        const verBadge = document.createElement('span');
+        verBadge.className = 'cw-tag-info cw-cell-mono';
+        verBadge.textContent = dev.ver;
+        tdVer.appendChild(verBadge);
+
+        const tdOp = document.createElement('td');
+        tdOp.setAttribute('data-cw-col', 'op');
+        if (dev.op) {
+          const opBadge = document.createElement('span');
+          opBadge.className = dev.op.pending ? 'cw-op-pending' : 'cw-op-ok';
+          opBadge.textContent = dev.op.text;
+          tdOp.appendChild(opBadge);
+        }
+
+        const tdLog1 = document.createElement('td');
+        tdLog1.setAttribute('data-cw-col', 'log1');
+        const log1 = document.createElement('span');
+        log1.className = 'cw-log-pill';
+        log1.textContent = dev.log1;
+        tdLog1.appendChild(log1);
+
+        const tdLog2 = document.createElement('td');
+        tdLog2.setAttribute('data-cw-col', 'log2');
+        const log2 = document.createElement('span');
+        log2.className = 'cw-log-pill';
+        log2.textContent = dev.log2;
+        tdLog2.appendChild(log2);
+
+        tr.append(tdCheck, tdName, tdIp, tdStatus, tdPkg, tdVer, tdOp, tdLog1, tdLog2);
+
+        // 支持 Shift 连续多选
+        tr.addEventListener('click', (event) => {
+          closePopups();
+          if (event.shiftKey && state.lastClickedIndex >= 0 && state.lastClickedIndex < list.length) {
+            const start = Math.min(state.lastClickedIndex, index);
+            const end = Math.max(state.lastClickedIndex, index);
+            for (let i = start; i <= end; i += 1) {
+              list[i].selected = true;
+            }
+          } else {
+            dev.selected = !dev.selected;
+            state.lastClickedIndex = index;
+          }
+          renderTable();
+          syncActionButtons();
+        });
+
+        // 支持右键真实上下文菜单
+        tr.addEventListener('contextmenu', (event) => {
+          event.preventDefault();
+          closePopups();
+          ctxDevice = dev;
+          if (!dev.selected) {
+            dev.selected = true;
+            renderTable();
+            syncActionButtons();
+          }
+          if (ctxMenu && ctxTitle) {
+            ctxTitle.textContent = `${dev.name} (${dev.ip})`;
+            const rect = root.querySelector('.cw-main').getBoundingClientRect();
+            const x = Math.min(event.clientX - rect.left, rect.width - 210);
+            const y = Math.min(event.clientY - rect.top, rect.height - 210);
+            ctxMenu.style.left = `${Math.max(8, x)}px`;
+            ctxMenu.style.top = `${Math.max(8, y)}px`;
+            ctxMenu.hidden = false;
+          }
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      syncColVisibility();
+      syncActionButtons();
+    };
+
+    const closePopups = () => {
+      if (scriptMenu) scriptMenu.hidden = true;
+      scriptTrigger?.setAttribute('aria-expanded', 'false');
+      if (moreMenu) moreMenu.hidden = true;
+      moreTrigger?.setAttribute('aria-expanded', 'false');
+      if (grpSettingsMenu) grpSettingsMenu.hidden = true;
+      grpSettingsBtn?.setAttribute('aria-expanded', 'false');
+      if (colMenu) colMenu.hidden = true;
+      colBtn?.setAttribute('aria-expanded', 'false');
+      if (ctxMenu) ctxMenu.hidden = true;
+    };
+
+    // 真实分组勾选交互（复刻 groupStore.ts）
+    const toggleGroup = (gid) => {
+      const prev = new Set(state.checkedGroups);
+      let next = new Set(prev);
+
+      if (gid === '__all__') {
+        next = new Set(['__all__']);
+      } else {
+        next.delete('__all__');
+        if (!state.allowMulti) {
+          next = prev.has(gid) && prev.size === 1 ? new Set(['__all__']) : new Set([gid]);
+        } else if (next.has(gid)) {
+          next.delete(gid);
+          if (next.size === 0) next.add('__all__');
+        } else {
+          next.add(gid);
+        }
+      }
+
+      state.checkedGroups = next;
+
+      // 联动设备勾选状态
+      if (!next.has('__all__')) {
+        const activeIds = new Set();
+        for (const g of state.groups) {
+          if (next.has(g.id)) {
+            for (const id of g.deviceIds) activeIds.add(id);
+          }
+        }
+        for (const d of state.devices) {
+          d.selected = activeIds.has(d.id);
+        }
+      }
+
+      state.lastClickedIndex = -1;
+      renderGroups();
+      renderTable();
+    };
+
+    // 执行设备批量操作并在「消息」列显示真实 pending -> ok 胶囊
+    const runDeviceOp = (opKind, targetList) => {
+      const targets = targetList || getSelectedVisible();
+      if (!targets.length) return;
+
+      const pendingText =
+        opKind === 'launch'
+          ? copy.opLaunching
+          : opKind === 'stop'
+            ? copy.opStopping
+            : copy.opRefreshing;
+
+      for (const dev of targets) {
+        dev.op = { pending: true, text: pendingText };
+      }
+      renderTable();
+
+      window.setTimeout(() => {
+        for (const dev of targets) {
+          const effScript = resolveEffectiveScriptFor(dev);
+          if (opKind === 'launch') {
+            dev.running = true;
+            dev.op = { pending: false, text: copy.opLaunchOk };
+            dev.log1 = `${effScript} · #109`;
+          } else if (opKind === 'stop') {
+            dev.running = false;
+            dev.op = { pending: false, text: copy.opStopped };
+            dev.log1 = copy.opStopped;
+          } else if (opKind === 'upload') {
+            dev.op = { pending: false, text: copy.opUploaded };
+            dev.log1 = effScript;
+          } else if (opKind === 'select') {
+            dev.op = { pending: false, text: copy.opSelected };
+          } else if (opKind === 'lock') {
+            dev.op = { pending: false, text: copy.opLocked };
+          } else if (opKind === 'unlock') {
+            dev.op = { pending: false, text: copy.opUnlocked };
+          } else if (opKind === 'status') {
+            dev.op = { pending: false, text: copy.opRefreshOk };
+          }
+        }
+        renderTable();
+      }, 320);
+    };
+
+    for (const btn of root.querySelectorAll('[data-cw-op]')) {
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        closePopups();
+        const op = btn.getAttribute('data-cw-op');
+        if (op === 'status') {
+          const targets = getSelectedVisible().length ? getSelectedVisible() : getVisibleDevices();
+          runDeviceOp('status', targets);
+        } else if (op) {
+          runDeviceOp(op);
+        }
+      });
+    }
+
+    // 扫描并刷新
+    scanBtn?.addEventListener('click', () => {
+      closePopups();
+      scanBtn.disabled = true;
+      if (scanText) scanText.textContent = copy.scanning;
+      scanIcon?.classList.add('is-spinning');
+      window.setTimeout(() => {
+        scanBtn.disabled = false;
+        if (scanText) scanText.textContent = copy.scanRefresh;
+        scanIcon?.classList.remove('is-spinning');
+        runDeviceOp('status', getVisibleDevices());
+      }, 650);
+    });
+
+    // 全选 / 反选 / 清除选择
+    selectAllBtn?.addEventListener('click', () => {
+      const list = getVisibleDevices();
+      const allSelected = list.length > 0 && list.every((d) => d.selected);
+      for (const d of list) d.selected = !allSelected;
+      renderTable();
+    });
+
+    root.querySelector('[data-cw-invert]')?.addEventListener('click', () => {
+      for (const d of getVisibleDevices()) d.selected = !d.selected;
+      renderTable();
+    });
+
+    root.querySelector('[data-cw-clear-sel]')?.addEventListener('click', () => {
+      for (const d of state.devices) d.selected = false;
+      renderTable();
+    });
+
+    // 列排序
+    for (const th of root.querySelectorAll('[data-cw-sort]')) {
+      th.addEventListener('click', () => {
+        const key = th.getAttribute('data-cw-sort');
+        if (!key) return;
+        if (state.sortKey === key) state.sortAsc = !state.sortAsc;
+        else {
+          state.sortKey = key;
+          state.sortAsc = true;
+        }
+        renderTable();
+      });
+    }
+
+    // 各类下拉菜单开关
+    const bindToggle = (btn, menu) => {
+      btn?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const opening = menu?.hidden;
+        closePopups();
+        if (menu) menu.hidden = !opening;
+        btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      });
+    };
+    bindToggle(scriptTrigger, scriptMenu);
+    bindToggle(moreTrigger, moreMenu);
+    bindToggle(grpSettingsBtn, grpSettingsMenu);
+    bindToggle(colBtn, colMenu);
+
+    // 脚本切换
+    for (const opt of root.querySelectorAll('[data-cw-script-opt]')) {
+      opt.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const path = opt.getAttribute('data-cw-script-opt') || '';
+        state.selectedScriptPath = path;
+        const found = payload.scripts.find((s) => s.path === path);
+        if (scriptLabel && found) scriptLabel.textContent = found.name;
+        for (const item of root.querySelectorAll('[data-cw-script-opt]')) {
+          const active = item === opt;
+          item.classList.toggle('is-selected', active);
+          item.setAttribute('aria-selected', active ? 'true' : 'false');
+          const chk = item.querySelector('.cw-dropdown-check');
+          if (chk) chk.textContent = active ? '✓' : '';
+        }
+        closePopups();
+        syncActionButtons();
+      });
+    }
+
+    // 分组设置：允许多选
+    allowMultiInput?.addEventListener('change', (event) => {
+      state.allowMulti = Boolean(event.target.checked);
+      if (!state.allowMulti && state.checkedGroups.size > 1) {
+        const first = Array.from(state.checkedGroups)[0];
+        state.checkedGroups = new Set([first]);
+        renderGroups();
+        renderTable();
+      }
+    });
+
+    // 表头列显隐设置
+    for (const inp of root.querySelectorAll('[data-cw-col-toggle]')) {
+      inp.addEventListener('change', (event) => {
+        const col = inp.getAttribute('data-cw-col-toggle');
+        if (!col) return;
+        if (event.target.checked) state.visibleCols.add(col);
+        else state.visibleCols.delete(col);
+        syncColVisibility();
+      });
+    }
+
+    // 渲染所有真实弹窗/面板（委托给 consoleModals.ts）
+    const closeModal = () => {
+      if (modalEl) modalEl.hidden = true;
+      if (modalBackdrop) modalBackdrop.hidden = true;
+      state.activeModal = null;
+    };
+
+    const modalController =
+      modalEl && modalBackdrop && modalHead && modalBody
+        ? createConsoleModalController(modalEl, modalBackdrop, modalHead, modalBody, {
+            copy,
+            scripts: payload.scripts,
+            groups: state.groups,
+            get selectedScriptPath() {
+              return state.selectedScriptPath;
+            },
+            configValues: state.configValues,
+            getVisibleDevices,
+            getSelectedVisible,
+            runDeviceOp,
+            createGroup: (name) => {
+              state.groups.push({
+                id: `grp-${Date.now()}`,
+                name,
+                script: '',
+                deviceIds: getSelectedVisible().map((d) => d.id)
+              });
+              renderGroups();
+            },
+            setDeviceOp: (targets, text) => {
+              for (const d of targets) d.op = { pending: false, text };
+              renderTable();
+            },
+            closeModal
+          })
+        : null;
+
+    const openModal = (kind, specificDevices) => {
+      if (!modalController) return;
+      state.activeModal = kind;
+      closePopups();
+      modalController.open(kind, specificDevices);
+    };
+
+    modalBackdrop?.addEventListener('click', closeModal);
+
+    for (const btn of root.querySelectorAll('[data-cw-modal-open]')) {
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const kind = btn.getAttribute('data-cw-modal-open');
+        if (kind) openModal(kind);
+      });
+    }
+
+    // 右键菜单动作
+    for (const item of root.querySelectorAll('[data-cw-ctx-action]')) {
+      item.addEventListener('click', async (event) => {
+        event.stopPropagation();
+        const act = item.getAttribute('data-cw-ctx-action');
+        closePopups();
+        if (!ctxDevice) return;
+        if (act === 'remote') openModal('batchRemote', [ctxDevice]);
+        else if (act === 'batchRemote') openModal('batchRemote');
+        else if (act === 'files') openModal('fileManager');
+        else if (act === 'picker') openModal('picker');
+        else if (act === 'copyName' || act === 'copyIp') {
+          const textVal = act === 'copyName' ? ctxDevice.name : ctxDevice.ip;
+          try { await navigator.clipboard?.writeText(textVal); } catch {}
+          ctxDevice.op = { pending: false, text: textVal };
+          renderTable();
+        }
+      });
+    }
+
+    // 任务中心浮层
+    taskToggle?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (!taskPopover) return;
+      const open = taskPopover.hidden;
+      taskPopover.hidden = !open;
+      taskToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    assistBtn?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (state.assistDone) return;
+      state.assistDone = true;
+      assistBtn.textContent = copy.taskApprovedText;
+      assistBtn.classList.add('is-done');
+      assistBtn.disabled = true;
+      if (assistMeta) assistMeta.textContent = `12-16-6-1 · ${copy.taskApprovedText}`;
+      if (taskCount) taskCount.textContent = '1';
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!root.contains(event.target)) {
+        closePopups();
+        if (taskPopover && !taskPopover.hidden) {
+          taskPopover.hidden = true;
+          taskToggle?.setAttribute('aria-expanded', 'false');
+        }
+      } else {
+        const insideMenu = event.target.closest('.cw-select-wrap, .cw-more-wrap, .cw-popover-wrap, .cw-context-menu');
+        if (!insideMenu) closePopups();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closePopups();
+        closeModal();
+      }
+    });
+
+    renderGroups();
+    renderTable();
+  })();
+</script>

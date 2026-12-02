@@ -1,5 +1,5 @@
 ---
-import ReleasePage from '../../components/ReleasePage.astro';
+import HomePage from '../../components/HomePage.astro';
 import { siteLocaleMeta, siteLocaleOrder, type SiteLocale } from '../../i18n';
 
 export function getStaticPaths() {
@@ -18,4 +18,4 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<ReleasePage locale={locale} />
+<HomePage locale={locale} />

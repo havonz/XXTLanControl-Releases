@@ -149,9 +149,12 @@ function selectPlatformAssets(manifestAssets, releaseAssetMap) {
 
     return {
       platform: target.platform,
+      os: target.os,
+      arch: target.arch,
       name: asset.name,
       // 发布页应与客户端默认源保持一致，优先展示 manifest 中的主下载地址。
       downloadUrl: asset.url || asset.latestUrl || releaseAsset.browser_download_url,
+      githubDownloadUrl: releaseAsset.browser_download_url || '',
       sizeBytes: releaseAsset.size,
       sha256: asset.sha256 || ''
     };
