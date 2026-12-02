@@ -32,7 +32,6 @@ const localePaths = Object.fromEntries(
   siteLocaleOrder.map((alternateLocale) => [alternateLocale, withBase(sitePathForLocale(alternateLocale))])
 );
 
-const releaseVersion = latest.version || '-';
 const assets = Array.isArray(latest.assets) ? latest.assets : [];
 
 const findAssetUrl = (needle: string) => {
@@ -164,8 +163,6 @@ const platformUrls = {
     <!-- 首屏核心：高还原真实交互的 XXTLanControl 主界面 -->
     <ConsoleShowcase
       locale={locale}
-      version={releaseVersion}
-      logoSrc={logoSrc}
       tryHintPrefix={text.tryHintPrefix}
       tryHints={text.tryHints}
     />

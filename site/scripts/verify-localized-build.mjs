@@ -77,9 +77,11 @@ for (const entry of locales) {
     const html = await readFile(new URL(homePath, dist), 'utf8');
     verifyCommon(homePath, html, entry, '');
     const downloadHref = entry.slug ? `${base}${entry.slug}/download/` : `${base}download/`;
-    if (!html.includes('data-console-demo')) {
-      errors.push(`${homePath}: missing interactive console demo`);
+    const previewPath = `preview/${entry.locale}/`;
+    if (!html.includes('data-console-demo') || !html.includes(`src="${base}${previewPath}"`)) {
+      errors.push(`${homePath}: missing localized console preview`);
     }
+    await access(new URL(previewPath + 'index.html', dist));
     if (!html.includes(`href="${downloadHref}"`)) {
       errors.push(`${homePath}: missing link to download page ${downloadHref}`);
     }
@@ -119,6 +121,7 @@ for (const entry of locales) {
   }
 }
 
+await access(new URL('console-ui/entry.js', dist));
 for (const asset of ['logo.svg', 'screenshot-002.png', 'screenshot-002-dark.png']) {
   try {
     await access(new URL(asset, publicDir));

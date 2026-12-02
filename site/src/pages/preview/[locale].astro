@@ -1,0 +1,77 @@
+---
+import samples from '../../data/previewSamples.json';
+import release from '../../generated/latest-release.json';
+import { siteLocaleOrder } from '../../i18n';
+
+export function getStaticPaths() {
+  return siteLocaleOrder.map(locale => ({ params: { locale }, props: { locale } }));
+}
+
+const { locale } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const data = { locale, version: release.version, base, copy: samples[locale] };
+const devOrigin = import.meta.env.DEV ? Astro.url.origin.replace(/^http/, 'ws') : '';
+const policy = [
+  "default-src 'none'",
+  "script-src 'self'" + (devOrigin ? " 'unsafe-inline'" : ''),
+  "style-src 'self' 'unsafe-inline'", "img-src 'self' blob: data:", "font-src 'self' data:",
+  "connect-src blob: data:" + (devOrigin ? " 'self' " + devOrigin : ''),
+  "worker-src 'self' blob:", "form-action 'none'", "base-uri 'none'"
+].join('; ');
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="Content-Security-Policy" content={policy} />
+    <title>{samples[locale].brandTitle}</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div class="preview-status" id="preview-status" role="status">
+      <img src={base + 'logo.svg'} alt="" width="28" height="28" />
+      <span>{samples[locale].loading}</span>
+      <a href="" hidden>{samples[locale].reload}</a>
+    </div>
+    <noscript>
+      <style is:inline>#preview-status { display: none }</style>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset={base + 'screenshot-002-dark.png'} />
+        <img class="preview-static" src={base + 'screenshot-002.png'} alt={samples[locale].brandTitle} />
+      </picture>
+    </noscript>
+    <script type="application/json" id="preview-data" set:html={JSON.stringify(data).replaceAll('<', '\\u003c')}></script>
+    <script>
+      import { startPreview } from '../../scripts/preview/start';
+      const status = document.getElementById('preview-status')!;
+      startPreview(JSON.parse(document.getElementById('preview-data')!.textContent!)).then(
+        () => status.remove(),
+        error => {
+          console.error(error);
+          status.querySelector('span')!.hidden = true;
+          status.querySelector('a')!.hidden = false;
+        }
+      );
+    </script>
+  </body>
+</html>
+
+<style>
+  body { margin: 0; }
+  .preview-static { display: block; width: 100%; }
+  .preview-status {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    color-scheme: light dark;
+    background: Canvas;
+    color: CanvasText;
+    font: 14px system-ui, sans-serif;
+  }
+</style>
