@@ -41,7 +41,7 @@ export function createPreviewController({ copy, version }: PreviewOptions, emit:
     deviceid: 'd' + (index + 1), devname, ip: '192.168.11.' + addresses[index], port: 46952,
     pkgtype: ['roothide', 'trollstore', 'trollstore', 'rootful', 'rootless', 'trollstore'][index],
     zeversion: '1.3.8-20260511', sysversion: ['16.6.1', '15.8.5', '14.8.1', '14.3', '16.1.1', '16.2'][index],
-    is_running: [0, 1, 4].includes(index), battery_level: [91, 94, 86, 72, 98, 83][index]
+    is_running: [0, 1, 4].includes(index), battery_level: [0.91, 0.94, 0.86, 0.72, 0.98, 0.83][index]
   }));
   const discoverable = devices.slice();
   const groups = [
@@ -177,7 +177,7 @@ export function createPreviewController({ copy, version }: PreviewOptions, emit:
           let device = devices.find(d => d.ip === ip && d.port === port);
           if (!device) {
             device = { deviceid: 'd' + ++nextDevice, devname: 'XXTouch-' + ip, ip, port, pkgtype: 'rootless',
-              zeversion: '1.3.8-20260511', sysversion: '16.6.1', is_running: false, battery_level: 90 };
+              zeversion: '1.3.8-20260511', sysversion: '16.6.1', is_running: false, battery_level: 0.9 };
             devices.push(device);
           }
           emit('device-event', { type: 'device-updated', device });
