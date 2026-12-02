@@ -5,11 +5,16 @@ export function createPreviewFiles(copy: PreviewCopy, devices: readonly PreviewD
   const roots = new Map<string, Map<string, Blob | null>>();
   for (const root of ['scripts', 'files', 'reports', 'development']) roots.set(root, new Map());
   const scripts = roots.get('scripts')!;
-  for (const name of copy.scripts.slice(0, 2)) {
-    const dir = name + '.xpp';
-    scripts.set(dir, null);
-    scripts.set(dir + '/main.lua', new Blob(['sys.toast("XXTouch")\n']));
-    scripts.set(dir + '/main.json', new Blob([JSON.stringify({
+  const [flatScript, patrolScript, singleScript] = copy.scripts;
+  scripts.set(flatScript, null);
+  scripts.set(flatScript + '/lua', null);
+  for (const [name, entryDir] of [
+    [flatScript, flatScript + '/lua/scripts'],
+    [patrolScript, patrolScript + '.xpp']
+  ]) {
+    scripts.set(entryDir, null);
+    scripts.set(entryDir + '/main.lua', new Blob(['sys.toast("XXTouch")\n']));
+    scripts.set(entryDir + '/main.json', new Blob([JSON.stringify({
       ScriptInfo: { Name: name, Version: '1.0', Developer: 'XXTouch' },
       UI: [
         { type: 'Label', caption: copy.configSectionBasic },
@@ -20,7 +25,7 @@ export function createPreviewFiles(copy: PreviewCopy, devices: readonly PreviewD
       Config: {}
     }, null, 2)], { type: 'application/json' }));
   }
-  scripts.set(copy.scripts[2] + '.lua', new Blob(['sys.toast("XXTouch")\n']));
+  scripts.set(singleScript + '.lua', new Blob(['sys.toast("XXTouch")\n']));
   roots.get('files')!.set('samples', null);
   roots.get('reports')!.set('checkin.csv', new Blob(['device,result\n', ...devices.map(device => device.devname + ',OK\n')]));
 
@@ -66,11 +71,37 @@ export function createPreviewFiles(copy: PreviewCopy, devices: readonly PreviewD
     return cached;
   }
 
+  function flatScriptMain(project: string) {
+    return ['main.lua', 'main.xxt'].find(name => scripts.get(project + '/lua/scripts/' + name) instanceof Blob);
+  }
+
+  function listScripts() {
+    const entries: { name: string; path: string; type?: 'file' | 'xpp' }[] = [];
+    for (const [path, content] of scripts) {
+      if (path.includes('/')) continue;
+      if (content === null) {
+        if (path.toLowerCase().endsWith('.xpp')) entries.push({ name: path, path, type: 'xpp' });
+        else if (flatScriptMain(path)) entries.push({ name: path, path });
+      } else if (/\.(lua|xxt)$/i.test(path)) {
+        entries.push({ name: path, path, type: 'file' });
+      }
+    }
+    return entries;
+  }
+
   async function handle(operation: string, params: URLSearchParams, request: Request, deviceId?: string) {
     const rootName = deviceId ? 'device/' + deviceId : (params.get('root') || 'files');
     if (deviceId && !roots.has(rootName)) {
       const home = new Map<string, Blob | null>([['lua', null], ['lua/scripts', null], ['res', null], ['log', null]]);
-      for (const [path, content] of scripts) home.set('lua/scripts/' + path, content);
+      for (const [path, content] of scripts) {
+        const [project, ...relative] = path.split('/');
+        if (flatScriptMain(project)) {
+          // 平铺脚本按设备工作区的相对路径展开，项目名只用于中控选择。
+          if (relative.length) home.set(relative.join('/'), content);
+        } else {
+          home.set('lua/scripts/' + path, content);
+        }
+      }
       roots.set(rootName, home);
     }
     const root = roots.get(rootName);
@@ -129,9 +160,5 @@ export function createPreviewFiles(copy: PreviewCopy, devices: readonly PreviewD
   }
   const createdAt = new Date().toISOString();
   let sampleReady = false;
-  return {
-    handle, screen, roots, swatches,
-    listScripts: () => [...scripts.keys()].filter(key => !key.includes('/') && (key.endsWith('.xpp') || key.endsWith('.lua')))
-      .map(path => ({ name: path.replace(/\.xpp$/, ''), path, type: path.endsWith('.xpp') ? 'xpp' : 'file' }))
-  };
+  return { handle, screen, roots, swatches, listScripts, flatScriptMain };
 }

@@ -28,8 +28,8 @@ export function createPreviewController({ copy, version }: PreviewOptions, emit:
   const discoverable = createPreviewDevices(100);
   const devices = discoverable.slice();
   const files = createPreviewFiles(copy, discoverable);
-  const collections = createCollections(copy.scripts[0], discoverable);
-  const scriptPath = copy.scripts[0] + '.xpp';
+  const scriptPath = copy.scripts[0];
+  const collections = createCollections(scriptPath, discoverable);
   const settings = new Map<string, string>([
     ['runScriptPath', scriptPath], ['ui.groupMultiSelect', 'false'],
     ['ui.actionbar.layout', JSON.stringify({ row1: ['upload', 'selectScript', 'unlockDevices', 'lockDevices'], row2: ['batchRemote', 'colorPicker'] })],
@@ -230,8 +230,15 @@ export function createPreviewController({ copy, version }: PreviewOptions, emit:
             device.is_running = action === 'launch-script' || action === 'resume-script';
             emit('device-event', { type: 'run-state', udid: id, is_running: device.is_running });
             return Response.json(ok);
-          case 'select-script': scriptSelections.set(id, (await request.json()).filename || ''); return Response.json(ok);
-          case 'selected-script': return Response.json({ filename: scriptSelections.get(id) || scriptPath });
+          case 'select-script': {
+            const filename = (await request.json()).filename || '';
+            scriptSelections.set(id, files.flatScriptMain(filename) ?? filename);
+            return Response.json(ok);
+          }
+          case 'selected-script': {
+            const filename = scriptSelections.get(id) || files.flatScriptMain(scriptPath) || scriptPath;
+            return Response.json({ ...ok, filename, detail: { code: 0, data: { filename } } });
+          }
           case 'lock-screen': case 'unlock-screen': case 'upload-script': case 'select-startup-script': case 'startup-run':
             return Response.json(ok);
         }
