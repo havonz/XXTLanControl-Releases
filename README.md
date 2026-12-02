@@ -287,11 +287,13 @@ Optional variables:
 - HTTP: `46990/tcp`
 - Device discovery UDP listen: `31500/udp`
 
-## 本地预览发布站
+## 发布站预览与部署
 
 在 `site/` 运行 `npm ci`、`npm run build:local`，再运行 `npm run preview`。预览服务读取已构建的页面，修改后重新运行 `npm run build:local` 并刷新浏览器即可。
 
 首页使用发行包里的 Web 控制台，设备、任务和文件使用浏览器中的示例数据。构建时优先读取同级 XXTLanControl 项目的 `dist/web`，也可通过 `CONSOLE_WEB_DIST_DIR` 指定发行包解压后的 `dist/web`。独立检出发布仓库时，构建脚本会从对应版本的安装包提取控制台和文档。
+
+公开发版完成后，发布站收到 `release-pages` 通知，在 `main` 构建并部署对应版本。单独修改网站或手动替换附件时，可在 Actions 中选择 `Deploy Release Pages`，从 `main` 手动运行。`release_tag` 留空会使用最新公开版本，也可填写具体标签。
 
 ## 反馈与问题 / Feedback and Issues
 
