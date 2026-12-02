@@ -1,6 +1,7 @@
+import type { PreviewDevice } from '../../data/previewDevices';
 import type { PreviewCopy } from './controller';
 
-export function createPreviewFiles(copy: PreviewCopy) {
+export function createPreviewFiles(copy: PreviewCopy, devices: readonly PreviewDevice[]) {
   const roots = new Map<string, Map<string, Blob | null>>();
   for (const root of ['scripts', 'files', 'reports', 'development']) roots.set(root, new Map());
   const scripts = roots.get('scripts')!;
@@ -21,7 +22,7 @@ export function createPreviewFiles(copy: PreviewCopy) {
   }
   scripts.set(copy.scripts[2] + '.lua', new Blob(['sys.toast("XXTouch")\n']));
   roots.get('files')!.set('samples', null);
-  roots.get('reports')!.set('checkin.csv', new Blob(['device,result\n12-16-6-1,OK\n7P-15-8-5,OK\n']));
+  roots.get('reports')!.set('checkin.csv', new Blob(['device,result\n', ...devices.map(device => device.devname + ',OK\n')]));
 
   const swatches = ['#59b6a7', '#84d6b7', '#dcebba', '#e5bb78', '#e28778', '#8c9bd2'].map((color, i) => ({
     text: color.toUpperCase(), x: 30 + (i % 2) * 170, y: 265 + Math.floor(i / 2) * 140,
@@ -77,7 +78,7 @@ export function createPreviewFiles(copy: PreviewCopy) {
     const clean = (value: string | null) => (value || '').split('/').filter(part => part && part !== '.').join('/');
     const path = clean(params.get('path') || params.get('directory') || params.get('filename'));
     if (root === roots.get('files') && !sampleReady) {
-      root.set('samples/colors.png', await screen('12-16-6-1'));
+      root.set('samples/colors.png', await screen(devices[0].devname));
       sampleReady = true;
     }
     const entry = root.get(path);

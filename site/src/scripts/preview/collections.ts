@@ -1,3 +1,5 @@
+import type { PreviewDevice } from '../../data/previewDevices';
+
 type QueueEntry = { id: string; value: string };
 type TableRow = { id: number } & Record<string, string | number>;
 type Table = { columns: string[]; rows: TableRow[]; nextId: number; instance: string };
@@ -12,16 +14,16 @@ function collectionList(items: { name: string; size?: number; rows?: number }[],
   return Response.json({ total: sorted.length, items: sorted.slice(offset, offset + (Number(params.get('limit')) || sorted.length)) });
 }
 
-export function createCollections(scriptName: string) {
+export function createCollections(scriptName: string, devices: readonly PreviewDevice[]) {
   let serial = 0;
   const queueEntry = (value: string): QueueEntry => ({ id: String(++serial), value });
   const queues = new Map<string, QueueEntry[]>([
     ['tasks', ['task_108:checkin', 'task_109:sync', 'task_110:report'].map(queueEntry)],
-    ['devices', ['12-16-6-1', '7P-15-8-5'].map(queueEntry)]
+    ['devices', devices.map(device => queueEntry(device.devname))]
   ]);
   const dicts = new Map<string, Map<string, string>>([
     ['global_config', new Map([['retry_limit', '3'], ['region', 'JP']])],
-    ['device_names', new Map([['d1', '12-16-6-1'], ['d2', '7P-15-8-5']])]
+    ['device_names', new Map(devices.map(device => [device.deviceid, device.devname]))]
   ]);
   const tables = new Map<string, Table>([
     ['accounts_pool', { columns: ['account', 'region', 'status'], instance: 'accounts', nextId: 104, rows: [
@@ -29,10 +31,9 @@ export function createCollections(scriptName: string) {
       { id: 102, account: 'user_beta', region: 'US', status: 'ready' },
       { id: 103, account: 'user_gamma', region: 'SG', status: 'ready' }
     ] }],
-    ['run_reports', { columns: ['device', 'script', 'result'], instance: 'reports', nextId: 503, rows: [
-      { id: 501, device: '12-16-6-1', script: scriptName, result: 'OK · 1.4s' },
-      { id: 502, device: '7P-15-8-5', script: scriptName, result: 'OK · 1.8s' }
-    ] }]
+    ['run_reports', { columns: ['device', 'script', 'result'], instance: 'reports', nextId: devices.length + 1,
+      rows: devices.map((device, index) => ({ id: index + 1, device: device.devname, script: scriptName, result: 'OK' }))
+    }]
   ]);
 
   async function kvdb(section: string, action: string, p: URLSearchParams, request: Request) {

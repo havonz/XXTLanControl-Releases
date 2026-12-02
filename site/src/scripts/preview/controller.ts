@@ -1,4 +1,5 @@
 import type samples from '../../data/previewSamples.json';
+import { createPreviewDevice, createPreviewDevices, previewNetworkPrefixes } from '../../data/previewDevices';
 import { createCollections } from './collections';
 import { createPreviewFiles } from './files';
 import { createSchedules } from './schedules';
@@ -24,38 +25,36 @@ function waitForProbe(signal: AbortSignal, ms: number) {
 }
 
 export function createPreviewController({ copy, version }: PreviewOptions, emit: Emit) {
-  const files = createPreviewFiles(copy);
-  const collections = createCollections(copy.scripts[0]);
+  const discoverable = createPreviewDevices(100);
+  const devices = discoverable.slice();
+  const files = createPreviewFiles(copy, discoverable);
+  const collections = createCollections(copy.scripts[0], discoverable);
   const scriptPath = copy.scripts[0] + '.xpp';
   const settings = new Map<string, string>([
-    ['runScriptPath', scriptPath], ['ui.groupMultiSelect', 'true'],
+    ['runScriptPath', scriptPath], ['ui.groupMultiSelect', 'false'],
     ['ui.actionbar.layout', JSON.stringify({ row1: ['upload', 'selectScript', 'unlockDevices', 'lockDevices'], row2: ['batchRemote', 'colorPicker'] })],
     ['ui.devtable.visibleCols', JSON.stringify(['name', 'ip', 'status', 'pkgtype', 'zeversion', 'opmsg', 'log1', 'log2'])]
   ]);
   const appConfig = new Map<string, unknown>();
   const groupConfigs = new Map<string, unknown>();
   const bookmarks = new Map<string, { id: number; label?: string }[]>();
-  const names = ['12-16-6-1', '7P-15-8-5', 'SE2-14-8-1', '8-14-3-0', 'SE2-16-1-1', 'X-16.2'];
-  const addresses = [114, 183, 193, 128, 132, 246];
-  const devices = names.map((devname, index) => ({
-    deviceid: 'd' + (index + 1), devname, ip: '192.168.11.' + addresses[index], port: 46952,
-    pkgtype: ['roothide', 'trollstore', 'trollstore', 'rootful', 'rootless', 'trollstore'][index],
-    zeversion: '1.3.8-20260511', sysversion: ['16.6.1', '15.8.5', '14.8.1', '14.3', '16.1.1', '16.2'][index],
-    is_running: [0, 1, 4].includes(index), battery_level: [0.91, 0.94, 0.86, 0.72, 0.98, 0.83][index]
-  }));
-  const discoverable = devices.slice();
+  const deviceIds = devices.map(device => device.deviceid);
   const groups = [
-    { id: 'group-a', name: copy.groupA, scriptPath, deviceIds: ['d1', 'd2', 'd3'] },
-    { id: 'group-b', name: copy.groupB, scriptPath: copy.scripts[1] + '.xpp', deviceIds: ['d4', 'd5'] },
-    { id: 'group-c', name: copy.groupC, scriptPath: '', deviceIds: ['d6'] }
+    { id: 'group-a', name: copy.groupA, scriptPath, deviceIds: deviceIds.slice(0, 50) },
+    { id: 'group-b', name: copy.groupB, scriptPath: copy.scripts[1] + '.xpp', deviceIds: deviceIds.slice(50, 80) },
+    { id: 'group-c', name: copy.groupC, scriptPath: '', deviceIds: deviceIds.slice(80) }
   ];
   const schedules = createSchedules(copy, scriptPath, ids => ids.length
     ? new Set(groups.filter(group => ids.includes(group.id)).flatMap(group => group.deviceIds)).size : devices.length);
-  const logs = new Map(devices.map((d, i) => [d.deviceid, [copy.logs[i], copy.logs2[i]]]));
+  const logs = new Map(devices.map(device => [device.deviceid, [
+    device.is_running ? copy.logRunning : copy.logIdle,
+    copy.logBattery.replace('{percent}', String(Math.round(device.battery_level * 100)))
+  ]]));
   const scriptSelections = new Map<string, string>();
   const assist = {
-    id: 'checkin-review', kind: 'text-reply', title: copy.taskAssistTitle, prompt: copy.taskAssistMeta,
-    status: 'pending', deviceId: 'd1', createdAt: Date.now(), updatedAt: Date.now()
+    id: 'checkin-review', kind: 'text-reply', title: copy.taskAssistTitle,
+    prompt: copy.taskAssistMeta.replace('{device}', devices[0].devname),
+    status: 'pending', deviceId: devices[0].deviceid, createdAt: Date.now(), updatedAt: Date.now()
   };
   let nextDevice = devices.length, nextGroup = groups.length, nextBookmark = 0;
 
@@ -112,14 +111,15 @@ export function createPreviewController({ copy, version }: PreviewOptions, emit:
       case 'kvdb': return collections.kvdb(id, action, p, request);
       case 'tabledb': return collections.tabledb(id, p, request);
       case 'schedules': return schedules(id, action, p, request);
-      case 'get-ipv4-network-prefix-patterns': return Response.json({ ok: true, ipv4Networks: [
-        { network_cidr: '192.168.11.0/24', patterns: ['192.168.11.*'] },
-        { network_cidr: '192.168.12.0/24', patterns: ['192.168.12.*'] }
-      ] });
+      case 'get-ipv4-network-prefix-patterns': return Response.json({ ok: true, ipv4Networks: previewNetworkPrefixes.map(prefix => ({
+        network_cidr: prefix + '.0/24', patterns: [prefix + '.*']
+      })) });
       case 'scan-ips': {
         const { addresses } = await request.json() as { addresses: { ip: string; port: number }[] };
         await waitForProbe(request.signal, 350);
-        const available = new Set([...devices.map(d => d.ip), '192.168.11.120', '192.168.12.120']);
+        const available = new Set([...discoverable, ...devices].map(device => device.ip));
+        available.add(previewNetworkPrefixes[0] + '.' + (discoverable.length + 1));
+        available.add(previewNetworkPrefixes[1] + '.1');
         return Response.json({ ok: true, addresses: addresses.filter(a => available.has(a.ip)).map(a => a.ip + ':' + a.port) });
       }
       case 'groups': {
@@ -176,8 +176,7 @@ export function createPreviewController({ copy, version }: PreviewOptions, emit:
           await waitForProbe(request.signal, 220);
           let device = devices.find(d => d.ip === ip && d.port === port);
           if (!device) {
-            device = { deviceid: 'd' + ++nextDevice, devname: 'XXTouch-' + ip, ip, port, pkgtype: 'rootless',
-              zeversion: '1.3.8-20260511', sysversion: '16.6.1', is_running: false, battery_level: 0.9 };
+            device = discoverable.find(d => d.ip === ip && d.port === port) ?? createPreviewDevice(++nextDevice, ip, port);
             devices.push(device);
           }
           emit('device-event', { type: 'device-updated', device });
@@ -268,5 +267,5 @@ export function createPreviewController({ copy, version }: PreviewOptions, emit:
         break;
     }
   }
-  return { handle, initialEvents, screen: (id: string) => files.screen(devices.find(d => d.deviceid === id)?.devname || names[0]) };
+  return { handle, initialEvents, screen: (id: string) => files.screen(devices.find(d => d.deviceid === id)?.devname || discoverable[0].devname) };
 }

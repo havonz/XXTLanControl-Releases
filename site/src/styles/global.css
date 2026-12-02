@@ -475,13 +475,23 @@ html:not([data-theme]) .theme-icon-moon { display: block; }
 }
 
 .console-window {
-  display: block;
+  --preview-scale: 0.7;
   width: 100%;
   height: clamp(33rem, 47vw, 40rem);
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--shadow-window);
+}
+
+.console-window > iframe {
+  display: block;
+  width: calc(100% / var(--preview-scale));
+  height: calc(100% / var(--preview-scale));
+  border: 0;
+  transform: scale(var(--preview-scale));
+  transform-origin: top left;
 }
 
 /* 控制台下方轻盈交互引导提示条 */

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
+import { createPreviewDevices } from '../data/previewDevices';
 import latest from '../generated/latest-release.json';
 import {
   docsPathForLocale,
@@ -277,26 +278,13 @@ docker compose up -d`,
                   <div class="mini-grp"></div>
                 </div>
                 <div class="mini-table">
-                  <div class="mini-tr is-sel">
-                    <span class="mini-dot is-green"></span>
-                    <span>12-16-6-1</span>
-                    <span class="mini-ip">192.168.11.114</span>
-                  </div>
-                  <div class="mini-tr is-sel">
-                    <span class="mini-dot is-green"></span>
-                    <span>7P-15-8-5</span>
-                    <span class="mini-ip">192.168.11.183</span>
-                  </div>
-                  <div class="mini-tr">
-                    <span class="mini-dot"></span>
-                    <span>SE2-14-8-1</span>
-                    <span class="mini-ip">192.168.11.193</span>
-                  </div>
-                  <div class="mini-tr">
-                    <span class="mini-dot is-green"></span>
-                    <span>SE2-16-1-1</span>
-                    <span class="mini-ip">192.168.11.132</span>
-                  </div>
+                  {createPreviewDevices(4).map((device, index) => (
+                    <div class:list={['mini-tr', { 'is-sel': index < 2 }]}>
+                      <span class:list={['mini-dot', { 'is-green': device.is_running }]}></span>
+                      <span>{device.devname}</span>
+                      <span class="mini-ip">{device.ip}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

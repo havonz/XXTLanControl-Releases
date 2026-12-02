@@ -9,22 +9,9 @@
     "groupA": "主力设备 A 组",
     "groupB": "测试分组 B",
     "groupC": "备用机",
-    "logs": [
-      "已领取任务 #108",
-      "电量: 94.0%",
-      "等待下一轮循环",
-      "com.xxtouch.XXTExplorer",
-      "已完成今日巡检",
-      "任务队列空闲"
-    ],
-    "logs2": [
-      "插入第 13 行",
-      "{ -- table: ... }",
-      "插入第 2 行",
-      "心跳正常",
-      "耗时 1.4s",
-      "待命中"
-    ],
+    "logRunning": "正在执行巡检",
+    "logIdle": "等待分配任务",
+    "logBattery": "电量 {percent}%",
     "configSectionBasic": "运行参数",
     "configFieldInterval": "循环间隔（秒）",
     "configFieldAutoRetry": "失败自动重试",
@@ -37,7 +24,7 @@
     "schSample2Desc": "每 30 分钟检查离线设备",
     "controllerRequired": "此操作需要连接实际控制器。",
     "taskAssistTitle": "人工辅助 · 确认校验",
-    "taskAssistMeta": "12-16-6-1 等待处理",
+    "taskAssistMeta": "{device} 等待处理",
     "loading": "加载中…",
     "reload": "重新加载",
     "enabled": "开启"
@@ -52,22 +39,9 @@
     "groupA": "主力裝置 A 組",
     "groupB": "測試群組 B",
     "groupC": "備用機",
-    "logs": [
-      "已領取任務 #108",
-      "電量: 94.0%",
-      "等待下一輪迴圈",
-      "com.xxtouch.XXTExplorer",
-      "已完成今日巡檢",
-      "任務佇列空閒"
-    ],
-    "logs2": [
-      "插入第 13 列",
-      "{ -- table: ... }",
-      "插入第 2 列",
-      "心跳正常",
-      "耗時 1.4s",
-      "待命中"
-    ],
+    "logRunning": "正在執行巡檢",
+    "logIdle": "等待指派工作",
+    "logBattery": "電量 {percent}%",
     "configSectionBasic": "執行參數",
     "configFieldInterval": "迴圈間隔（秒）",
     "configFieldAutoRetry": "失敗自動重試",
@@ -80,7 +54,7 @@
     "schSample2Desc": "每 30 分鐘檢查離線裝置",
     "controllerRequired": "此操作需要連線至實際控制器。",
     "taskAssistTitle": "人工輔助 · 確認驗證",
-    "taskAssistMeta": "12-16-6-1 等待處理",
+    "taskAssistMeta": "{device} 等待處理",
     "loading": "載入中…",
     "reload": "重新載入",
     "enabled": "開啟"
@@ -95,22 +69,9 @@
     "groupA": "Group A (Primary)",
     "groupB": "Test Group B",
     "groupC": "Standby",
-    "logs": [
-      "Claimed task #108",
-      "Battery: 94.0%",
-      "Waiting for next cycle",
-      "com.xxtouch.XXTExplorer",
-      "Daily patrol done",
-      "Queue idle"
-    ],
-    "logs2": [
-      "Inserted row 13",
-      "{ -- table: ... }",
-      "Inserted row 2",
-      "Heartbeat OK",
-      "Elapsed 1.4s",
-      "Standby"
-    ],
+    "logRunning": "Running device check",
+    "logIdle": "Waiting for a task",
+    "logBattery": "Battery {percent}%",
     "configSectionBasic": "Runtime Parameters",
     "configFieldInterval": "Loop interval (s)",
     "configFieldAutoRetry": "Auto retry on failure",
@@ -123,7 +84,7 @@
     "schSample2Desc": "Check offline devices every 30 minutes",
     "controllerRequired": "Connect to a controller to use this action.",
     "taskAssistTitle": "Human Assist · Confirmation",
-    "taskAssistMeta": "12-16-6-1 awaiting response",
+    "taskAssistMeta": "{device} awaiting response",
     "loading": "Loading...",
     "reload": "Reload",
     "enabled": "Enable"
@@ -138,22 +99,9 @@
     "groupA": "主力グループ A",
     "groupB": "テストグループ B",
     "groupC": "待機デバイス",
-    "logs": [
-      "Claimed task #108",
-      "Battery: 94.0%",
-      "Waiting for next cycle",
-      "com.xxtouch.XXTExplorer",
-      "Daily patrol done",
-      "Queue idle"
-    ],
-    "logs2": [
-      "Inserted row 13",
-      "{ -- table: ... }",
-      "Inserted row 2",
-      "Heartbeat OK",
-      "Elapsed 1.4s",
-      "Standby"
-    ],
+    "logRunning": "点検中",
+    "logIdle": "タスク待ち",
+    "logBattery": "バッテリー残量 {percent}%",
     "configSectionBasic": "Runtime Parameters",
     "configFieldInterval": "Loop interval (s)",
     "configFieldAutoRetry": "Auto retry on failure",
@@ -166,7 +114,7 @@
     "schSample2Desc": "Check offline devices every 30 minutes",
     "controllerRequired": "この操作には実際のコントローラーへの接続が必要です。",
     "taskAssistTitle": "Human Assist · Confirmation",
-    "taskAssistMeta": "12-16-6-1 awaiting response",
+    "taskAssistMeta": "{device} の対応待ち",
     "loading": "読み込み中…",
     "reload": "再読み込み",
     "enabled": "有効"
@@ -181,22 +129,9 @@
     "groupA": "주력 기기 A 그룹",
     "groupB": "테스트 그룹 B",
     "groupC": "대기 기기",
-    "logs": [
-      "Claimed task #108",
-      "Battery: 94.0%",
-      "Waiting for next cycle",
-      "com.xxtouch.XXTExplorer",
-      "Daily patrol done",
-      "Queue idle"
-    ],
-    "logs2": [
-      "Inserted row 13",
-      "{ -- table: ... }",
-      "Inserted row 2",
-      "Heartbeat OK",
-      "Elapsed 1.4s",
-      "Standby"
-    ],
+    "logRunning": "점검 실행 중",
+    "logIdle": "작업 대기 중",
+    "logBattery": "배터리 {percent}%",
     "configSectionBasic": "Runtime Parameters",
     "configFieldInterval": "Loop interval (s)",
     "configFieldAutoRetry": "Auto retry on failure",
@@ -209,7 +144,7 @@
     "schSample2Desc": "Check offline devices every 30 minutes",
     "controllerRequired": "이 작업을 사용하려면 실제 컨트롤러에 연결하세요.",
     "taskAssistTitle": "Human Assist · Confirmation",
-    "taskAssistMeta": "12-16-6-1 awaiting response",
+    "taskAssistMeta": "{device} 응답 대기 중",
     "loading": "불러오는 중...",
     "reload": "다시 불러오기",
     "enabled": "활성화"
@@ -224,22 +159,9 @@
     "groupA": "Nhóm chính A",
     "groupB": "Nhóm kiểm thử B",
     "groupC": "Dự phòng",
-    "logs": [
-      "Claimed task #108",
-      "Battery: 94.0%",
-      "Waiting for next cycle",
-      "com.xxtouch.XXTExplorer",
-      "Daily patrol done",
-      "Queue idle"
-    ],
-    "logs2": [
-      "Inserted row 13",
-      "{ -- table: ... }",
-      "Inserted row 2",
-      "Heartbeat OK",
-      "Elapsed 1.4s",
-      "Standby"
-    ],
+    "logRunning": "Đang kiểm tra thiết bị",
+    "logIdle": "Đang chờ tác vụ",
+    "logBattery": "Pin {percent}%",
     "configSectionBasic": "Runtime Parameters",
     "configFieldInterval": "Loop interval (s)",
     "configFieldAutoRetry": "Auto retry on failure",
@@ -252,7 +174,7 @@
     "schSample2Desc": "Check offline devices every 30 minutes",
     "controllerRequired": "Hãy kết nối với bộ điều khiển để thực hiện thao tác này.",
     "taskAssistTitle": "Human Assist · Confirmation",
-    "taskAssistMeta": "12-16-6-1 awaiting response",
+    "taskAssistMeta": "{device} đang chờ phản hồi",
     "loading": "Đang tải...",
     "reload": "Tải lại",
     "enabled": "Bật"
@@ -267,22 +189,9 @@
     "groupA": "Grupo principal A",
     "groupB": "Grupo pruebas B",
     "groupC": "Reserva",
-    "logs": [
-      "Claimed task #108",
-      "Battery: 94.0%",
-      "Waiting for next cycle",
-      "com.xxtouch.XXTExplorer",
-      "Daily patrol done",
-      "Queue idle"
-    ],
-    "logs2": [
-      "Inserted row 13",
-      "{ -- table: ... }",
-      "Inserted row 2",
-      "Heartbeat OK",
-      "Elapsed 1.4s",
-      "Standby"
-    ],
+    "logRunning": "Comprobando el dispositivo",
+    "logIdle": "Esperando una tarea",
+    "logBattery": "Batería {percent} %",
     "configSectionBasic": "Runtime Parameters",
     "configFieldInterval": "Loop interval (s)",
     "configFieldAutoRetry": "Auto retry on failure",
@@ -295,7 +204,7 @@
     "schSample2Desc": "Check offline devices every 30 minutes",
     "controllerRequired": "Conecta un controlador para usar esta acción.",
     "taskAssistTitle": "Human Assist · Confirmation",
-    "taskAssistMeta": "12-16-6-1 awaiting response",
+    "taskAssistMeta": "{device} espera una respuesta",
     "loading": "Cargando…",
     "reload": "Recargar",
     "enabled": "Activado"
@@ -310,22 +219,9 @@
     "groupA": "Grupo principal A",
     "groupB": "Grupo teste B",
     "groupC": "Reserva",
-    "logs": [
-      "Claimed task #108",
-      "Battery: 94.0%",
-      "Waiting for next cycle",
-      "com.xxtouch.XXTExplorer",
-      "Daily patrol done",
-      "Queue idle"
-    ],
-    "logs2": [
-      "Inserted row 13",
-      "{ -- table: ... }",
-      "Inserted row 2",
-      "Heartbeat OK",
-      "Elapsed 1.4s",
-      "Standby"
-    ],
+    "logRunning": "Verificando o dispositivo",
+    "logIdle": "Aguardando uma tarefa",
+    "logBattery": "Bateria {percent}%",
     "configSectionBasic": "Runtime Parameters",
     "configFieldInterval": "Loop interval (s)",
     "configFieldAutoRetry": "Auto retry on failure",
@@ -338,7 +234,7 @@
     "schSample2Desc": "Check offline devices every 30 minutes",
     "controllerRequired": "Conecte um controlador para usar esta ação.",
     "taskAssistTitle": "Human Assist · Confirmation",
-    "taskAssistMeta": "12-16-6-1 awaiting response",
+    "taskAssistMeta": "{device} aguarda resposta",
     "loading": "Carregando…",
     "reload": "Recarregar",
     "enabled": "Ativar"
@@ -353,22 +249,9 @@
     "groupA": "Основная группа A",
     "groupB": "Тестовая группа B",
     "groupC": "Резерв",
-    "logs": [
-      "Claimed task #108",
-      "Battery: 94.0%",
-      "Waiting for next cycle",
-      "com.xxtouch.XXTExplorer",
-      "Daily patrol done",
-      "Queue idle"
-    ],
-    "logs2": [
-      "Inserted row 13",
-      "{ -- table: ... }",
-      "Inserted row 2",
-      "Heartbeat OK",
-      "Elapsed 1.4s",
-      "Standby"
-    ],
+    "logRunning": "Идёт проверка устройства",
+    "logIdle": "Ожидание задания",
+    "logBattery": "Заряд {percent} %",
     "configSectionBasic": "Runtime Parameters",
     "configFieldInterval": "Loop interval (s)",
     "configFieldAutoRetry": "Auto retry on failure",
@@ -381,7 +264,7 @@
     "schSample2Desc": "Check offline devices every 30 minutes",
     "controllerRequired": "Для этого действия подключитесь к контроллеру.",
     "taskAssistTitle": "Human Assist · Confirmation",
-    "taskAssistMeta": "12-16-6-1 awaiting response",
+    "taskAssistMeta": "{device} ожидает ответа",
     "loading": "Загрузка…",
     "reload": "Загрузить заново",
     "enabled": "Включить"
@@ -396,22 +279,9 @@
     "groupA": "Groupe principal A",
     "groupB": "Groupe test B",
     "groupC": "Veille",
-    "logs": [
-      "Claimed task #108",
-      "Battery: 94.0%",
-      "Waiting for next cycle",
-      "com.xxtouch.XXTExplorer",
-      "Daily patrol done",
-      "Queue idle"
-    ],
-    "logs2": [
-      "Inserted row 13",
-      "{ -- table: ... }",
-      "Inserted row 2",
-      "Heartbeat OK",
-      "Elapsed 1.4s",
-      "Standby"
-    ],
+    "logRunning": "Vérification en cours",
+    "logIdle": "En attente d’une tâche",
+    "logBattery": "Batterie à {percent} %",
     "configSectionBasic": "Runtime Parameters",
     "configFieldInterval": "Loop interval (s)",
     "configFieldAutoRetry": "Auto retry on failure",
@@ -424,7 +294,7 @@
     "schSample2Desc": "Check offline devices every 30 minutes",
     "controllerRequired": "Connectez un contrôleur pour utiliser cette action.",
     "taskAssistTitle": "Human Assist · Confirmation",
-    "taskAssistMeta": "12-16-6-1 awaiting response",
+    "taskAssistMeta": "{device} attend une réponse",
     "loading": "Chargement…",
     "reload": "Recharger",
     "enabled": "Activé"
@@ -439,22 +309,9 @@
     "groupA": "Hauptgruppe A",
     "groupB": "Testgruppe B",
     "groupC": "Reserve",
-    "logs": [
-      "Claimed task #108",
-      "Battery: 94.0%",
-      "Waiting for next cycle",
-      "com.xxtouch.XXTExplorer",
-      "Daily patrol done",
-      "Queue idle"
-    ],
-    "logs2": [
-      "Inserted row 13",
-      "{ -- table: ... }",
-      "Inserted row 2",
-      "Heartbeat OK",
-      "Elapsed 1.4s",
-      "Standby"
-    ],
+    "logRunning": "Geräteprüfung läuft",
+    "logIdle": "Warte auf einen Auftrag",
+    "logBattery": "Akku {percent} %",
     "configSectionBasic": "Runtime Parameters",
     "configFieldInterval": "Loop interval (s)",
     "configFieldAutoRetry": "Auto retry on failure",
@@ -467,7 +324,7 @@
     "schSample2Desc": "Check offline devices every 30 minutes",
     "controllerRequired": "Verbinde für diese Aktion einen Controller.",
     "taskAssistTitle": "Human Assist · Confirmation",
-    "taskAssistMeta": "12-16-6-1 awaiting response",
+    "taskAssistMeta": "{device} wartet auf eine Antwort",
     "loading": "Wird geladen…",
     "reload": "Neu laden",
     "enabled": "Ein"

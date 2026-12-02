@@ -13,13 +13,14 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 ---
 
 <div class="console-showcase-wrap" id="preview" data-console-demo>
-  <iframe
-    class="console-window"
-    src={base + 'preview/' + locale + '/'}
-    title={samples[locale].brandTitle}
-    loading="lazy"
-    sandbox="allow-scripts allow-same-origin allow-downloads"
-  ></iframe>
+  <div class="console-window">
+    <iframe
+      src={base + 'preview/' + locale + '/'}
+      title={samples[locale].brandTitle}
+      loading="lazy"
+      sandbox="allow-scripts allow-same-origin allow-downloads"
+    ></iframe>
+  </div>
   <div class="cw-try-strip">
     <span class="cw-try-prefix">{tryHintPrefix}</span>
     <div class="cw-try-chips">
