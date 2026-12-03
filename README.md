@@ -293,7 +293,7 @@ Optional variables:
 
 首页使用发行包里的 Web 控制台，设备、任务和文件使用浏览器中的示例数据。构建时优先读取同级 XXTLanControl 项目的 `dist/web`，也可通过 `CONSOLE_WEB_DIST_DIR` 指定发行包解压后的 `dist/web`。独立检出发布仓库时，构建脚本会从对应版本的安装包提取控制台和文档。
 
-公开发版完成后，发布站收到 `release-pages` 通知，在 `main` 构建并部署对应版本。单独修改网站或手动替换附件时，可在 Actions 中选择 `Deploy Release Pages`，从 `main` 手动运行。`release_tag` 留空会使用最新公开版本，也可填写具体标签。
+公开发版完成后，发版工作流会自动运行 `Deploy Release Pages`，在 `main` 构建并部署对应版本，并等待部署结果。单独修改网站或手动替换附件时，可在 Actions 中选择 `Deploy Release Pages`，从 `main` 手动运行。`release_tag` 留空会使用最新公开版本，也可填写具体标签。
 
 ## 反馈与问题 / Feedback and Issues
 
