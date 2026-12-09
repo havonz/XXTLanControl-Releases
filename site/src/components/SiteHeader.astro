@@ -11,10 +11,10 @@ import {
 interface Props {
   locale: SiteLocale;
   currentPage: 'home' | 'download';
-  releaseUrl: string;
+  changelogUrl: string;
 }
 
-const { locale, currentPage, releaseUrl } = Astro.props;
+const { locale, currentPage, changelogUrl } = Astro.props;
 const text = siteCopy[locale];
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 const withBase = (segment = '') => `${base}${segment.replace(/^\//, '')}`;
@@ -43,7 +43,7 @@ const langSubPath = currentPage === 'download' ? 'download' : '';
       <a href={docsHref} class="site-nav-link">
         <span>{text.navDocs}</span>
       </a>
-      <a href={releaseUrl} target="_blank" rel="noopener noreferrer" class="site-nav-link">
+      <a href={changelogUrl} target="_blank" rel="noopener noreferrer" class="site-nav-link">
         <span>{text.navChangelog}</span>
         <span class="site-nav-ext" aria-hidden="true">↗</span>
       </a>

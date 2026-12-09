@@ -20,6 +20,9 @@ const locales = [
 
 const dist = new URL('../dist/', import.meta.url);
 const publicDir = new URL('../public/', import.meta.url);
+const latestRelease = JSON.parse(
+  await readFile(new URL('../src/generated/latest-release.json', import.meta.url), 'utf8')
+);
 const languagePreferenceKey = 'xxtouch.release.locale.v1';
 const errors = [];
 
@@ -54,6 +57,11 @@ const verifyCommon = (pagePath, html, entry, subPath) => {
   }
   if (!html.includes('hreflang="x-default"')) {
     errors.push(`${pagePath}: missing hreflang x-default`);
+  }
+
+  const changelogNavLink = `<a href="${latestRelease.historyUrl}" target="_blank" rel="noopener noreferrer" class="site-nav-link">`;
+  if (!latestRelease.historyUrl || !html.includes(changelogNavLink)) {
+    errors.push(`${pagePath}: missing changelog nav link ${latestRelease.historyUrl}`);
   }
 
   const currentHref = [entry.slug, subPath].filter(Boolean).join('/');
