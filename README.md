@@ -20,7 +20,9 @@ It provides release binaries, Docker image archives, and deployment docs, but no
 
 - 版本号格式 / Version format: `vYYYYMMDDHHMM` (例如 / e.g. `v202602080606`)
 - 常见发布文件 / Common artifacts:
-  - `XXTLanControl-macos-v*.zip`
+  - `XXTLanControl-macos-arm64-v*.zip` (Apple Silicon)
+  - `XXTLanControl-macos-amd64-v*.zip` (Intel x64)
+  - `XXTLanControl-macos-v*.zip` (Universal，兼容旧版更新 / legacy update compatibility)
   - `XXTLanControl-windows-v*.zip`
   - `XXTLanControl-Example-Win-v*.zip`
   - `XXTLanControl-linux-amd64-v*.zip`
@@ -41,6 +43,8 @@ It provides release binaries, Docker image archives, and deployment docs, but no
 4. 示例脚本可下载 `XXTLanControl-Example-Win-v*.zip`。
 
 #### macOS
+
+[官网下载页](https://xxtlc-releases.xxtouch.app/download/)提供 Apple Silicon 和 Intel 两个版本。可在苹果菜单的“关于本机”中查看芯片型号。使用 Apple 芯片请选择 arm64，使用 Intel 处理器请选择 x64。后续自更新会自动选择合适的版本。
 
 1. 解压后将 `XXTLanControl.app` 拖入 `Applications`。
 2. 下载 [Sentinel](https://github.com/alienator88/Sentinel/releases/download/3.1.4/Sentinel.dmg)，打开后把 `XXTLanControl.app` 拖入 Sentinel 窗口的 "Allow unsigned app to launch" 区域，放行未签名应用。
@@ -170,6 +174,8 @@ docker compose -f docker-compose-custom.yml up -d
 4. For sample scripts, download `XXTLanControl-Example-Win-v*.zip`.
 
 #### macOS
+
+On the [download page](https://xxtlc-releases.xxtouch.app/en/download/), choose Apple Silicon (arm64) or Intel (x64). Check the chip or processor under Apple menu → About This Mac if unsure. The updater selects the matching build automatically.
 
 1. Extract the package and drag `XXTLanControl.app` into `Applications`.
 2. Download [Sentinel](https://github.com/alienator88/Sentinel/releases/download/3.1.4/Sentinel.dmg), then drag `XXTLanControl.app` into Sentinel to allow the unsigned app.

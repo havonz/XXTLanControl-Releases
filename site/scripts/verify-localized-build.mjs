@@ -113,6 +113,16 @@ for (const entry of locales) {
   try {
     const html = await readFile(new URL(dlPath, dist), 'utf8');
     verifyCommon(dlPath, html, entry, 'download');
+    // 两个平台共享架构名，检查每个菜单的链接，避免用户取到另一个系统的 ZIP。
+    for (const os of ['darwin', 'linux']) {
+      const row = os === 'darwin' ? 'macos' : 'linux';
+      const menu = html.split(`data-os-row="${row}"`)[1]?.split('</details>')[0] || '';
+      for (const asset of latestRelease.assets.filter((item) => item.os === os)) {
+        if (asset.arch !== 'universal' && !menu.includes(`href="${asset.downloadUrl}"`)) {
+          errors.push(`${dlPath}: missing ${os}/${asset.arch} download`);
+        }
+      }
+    }
     if (!html.includes('data-download-page') || !html.includes('data-docker-card')) {
       errors.push(`${dlPath}: missing download page sections`);
     }

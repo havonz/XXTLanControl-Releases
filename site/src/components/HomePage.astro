@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeDownloadButtons from './HomeDownloadButtons.astro';
+import { linuxAmd64, linuxArm64, macAmd64, macArm64, windows } from '../data/downloads';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import ConsoleShowcase from './ConsoleShowcase.astro';
@@ -32,18 +34,12 @@ const localePaths = Object.fromEntries(
   siteLocaleOrder.map((alternateLocale) => [alternateLocale, withBase(sitePathForLocale(alternateLocale))])
 );
 
-const assets = Array.isArray(latest.assets) ? latest.assets : [];
-
-const findAssetUrl = (needle: string) => {
-  const hit = assets.find((a) => `${a.platform || ''} ${a.name || ''}`.toLowerCase().includes(needle));
-  return hit?.downloadUrl || '';
-};
-
 const platformUrls = {
-  macos: { label: text.dlMacLabel, url: findAssetUrl('macos') },
-  windows: { label: text.dlWinLabel, url: findAssetUrl('windows') },
-  'linux-amd64': { label: 'Linux AMD64', url: findAssetUrl('amd64') },
-  'linux-arm64': { label: 'Linux ARM64', url: findAssetUrl('arm64') }
+  'macos-arm64': { label: 'macOS · Apple Silicon', url: macArm64?.downloadUrl },
+  'macos-amd64': { label: 'macOS · Intel', url: macAmd64?.downloadUrl },
+  windows: { label: text.dlWinLabel, url: windows?.downloadUrl },
+  'linux-amd64': { label: 'Linux AMD64', url: linuxAmd64?.downloadUrl },
+  'linux-arm64': { label: 'Linux ARM64', url: linuxArm64?.downloadUrl }
 };
 ---
 
@@ -138,26 +134,7 @@ const platformUrls = {
 
       <p class="hero-subtitle">{text.heroSubtitle}</p>
 
-      <div class="hero-cta-row">
-        <a
-          href={downloadPageHref}
-          class="pill-btn pill-btn-primary"
-          data-smart-download
-          data-detected-tpl={text.heroDownloadDetected}
-        >
-          <svg viewBox="0 0 24 24" class="pill-btn-svg" aria-hidden="true">
-            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
-            <path d="M7 11l5 5l5 -5" />
-            <path d="M12 4l0 12" />
-          </svg>
-          <span data-smart-download-label>{text.heroDownloadNow}</span>
-        </a>
-
-        <a href={downloadPageHref} class="pill-btn pill-btn-outline">
-          <span>{text.heroAllDownloads}</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      </div>
+      <HomeDownloadButtons locale={locale} downloadPageHref={downloadPageHref} />
     </section>
 
     <!-- 首屏核心：高还原真实交互的 XXTLanControl 主界面 -->
@@ -197,25 +174,7 @@ const platformUrls = {
     <section class="bottom-cta">
       <h2 class="bottom-cta-title">{text.bottomCtaTitle}</h2>
       <p class="bottom-cta-sub">{text.bottomCtaSubtitle}</p>
-      <div class="hero-cta-row">
-        <a
-          href={downloadPageHref}
-          class="pill-btn pill-btn-primary"
-          data-smart-download
-          data-detected-tpl={text.heroDownloadDetected}
-        >
-          <svg viewBox="0 0 24 24" class="pill-btn-svg" aria-hidden="true">
-            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
-            <path d="M7 11l5 5l5 -5" />
-            <path d="M12 4l0 12" />
-          </svg>
-          <span data-smart-download-label>{text.heroDownloadNow}</span>
-        </a>
-        <a href={downloadPageHref} class="pill-btn pill-btn-outline">
-          <span>{text.heroAllDownloads}</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      </div>
+      <HomeDownloadButtons locale={locale} downloadPageHref={downloadPageHref} />
     </section>
   </main>
 
@@ -224,30 +183,50 @@ const platformUrls = {
   <script type="application/json" id="home-platform-urls" set:html={JSON.stringify(platformUrls)}></script>
 
   <script>
-    (() => {
-      // 智能识别访客系统，直连下载按钮
-      const dataEl = document.getElementById('home-platform-urls');
-      if (dataEl?.textContent) {
-        const urls = JSON.parse(dataEl.textContent);
-        const ua = (navigator.userAgent || '').toLowerCase();
-        const plat = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '').toLowerCase();
-        let key = '';
-        if (plat.includes('mac') || ua.includes('mac os x') || ua.includes('macintosh')) key = 'macos';
-        else if (plat.includes('win') || ua.includes('windows')) key = 'windows';
-        else if (plat.includes('linux') || ua.includes('linux')) {
-          key = ua.includes('arm64') || ua.includes('aarch64') ? 'linux-arm64' : 'linux-amd64';
+    (async () => {
+      const data = document.getElementById('home-platform-urls')?.textContent;
+      if (!data) return;
+      const urls = JSON.parse(data);
+      const ua = navigator.userAgent.toLowerCase();
+      const hints = (navigator as Navigator & {
+        userAgentData?: {
+          platform?: string;
+          getHighEntropyValues?: (keys: string[]) => Promise<{ architecture?: string; bitness?: string }>;
+        };
+      }).userAgentData;
+      const platform = (hints?.platform || navigator.platform || '').toLowerCase();
+      const buttons = document.querySelectorAll<HTMLAnchorElement>('[data-smart-download]');
+      const pickers = document.querySelectorAll<HTMLDetailsElement>('.home-arch-group');
+      let key = '';
+      if (platform.includes('mac') || /mac os x|macintosh/.test(ua)) {
+        if (!pickers.length) return;
+        for (const button of buttons) button.hidden = true;
+        for (const picker of pickers) picker.hidden = false;
+        // Apple Silicon 上的 UA 也可能标注 Intel，只有浏览器明确给出架构时才直连。
+        try {
+          const info = await hints?.getHighEntropyValues?.(['architecture', 'bitness']);
+          if (!info || (info.bitness && info.bitness !== '64')) return;
+          if (/^(arm|arm64|aarch64)$/i.test(info.architecture || '')) key = 'macos-arm64';
+          if (/^(x86|x86_64|amd64|x64)$/i.test(info.architecture || '')) key = 'macos-amd64';
+        } catch {
+          return;
         }
-        const hit = key ? urls[key] : null;
-        if (hit?.url) {
-          for (const btn of document.querySelectorAll('[data-smart-download]')) {
-            btn.setAttribute('href', hit.url);
-            btn.setAttribute('target', '_blank');
-            btn.setAttribute('rel', 'noopener noreferrer');
-            const tpl = btn.getAttribute('data-detected-tpl') || '{platform}';
-            const label = btn.querySelector('[data-smart-download-label]');
-            if (label) label.textContent = tpl.replace('{platform}', hit.label);
-          }
-        }
+        if ([...pickers].some((picker) => picker.open || picker.contains(document.activeElement))) return;
+      } else if (platform.includes('win') || ua.includes('windows')) {
+        key = 'windows';
+      } else if (platform.includes('linux') || ua.includes('linux')) {
+        key = /arm64|aarch64/.test(ua) ? 'linux-arm64' : 'linux-amd64';
+      }
+      const hit = urls[key];
+      if (!hit?.url) return;
+      for (const picker of pickers) picker.hidden = true;
+      for (const button of buttons) {
+        button.hidden = false;
+        button.href = hit.url;
+        button.target = '_blank';
+        button.rel = 'noopener noreferrer';
+        const label = button.querySelector('[data-smart-download-label]');
+        if (label) label.textContent = (button.dataset.detectedTpl || '{platform}').replace('{platform}', hit.label);
       }
     })();
   </script>

@@ -912,15 +912,36 @@ a.dl-platform-row.is-primary:hover {
   transition: transform 150ms ease;
 }
 
-.dl-linux-group {
+.dl-arch-group {
   position: relative;
 }
 
-.dl-linux-group.is-open .dl-chevron-svg {
+.dl-arch-group[open] .dl-chevron-svg {
   transform: rotate(180deg);
 }
 
-/* Qoder 同款二级架构浮层 */
+.dl-arch-group summary::-webkit-details-marker,
+.home-arch-group[hidden],
+.pill-btn[hidden] {
+  display: none;
+}
+
+.home-arch-group summary {
+  cursor: pointer;
+}
+
+.home-arch-group .dl-arch-popover {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(19rem, calc(100vw - 2rem));
+}
+
+.bottom-cta .dl-arch-popover {
+  bottom: calc(100% + 0.45rem);
+}
+
 .dl-arch-popover {
   margin-top: 0.45rem;
   padding: 0.4rem;
@@ -1316,4 +1337,24 @@ a.dl-platform-row.is-primary:hover {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+@media (max-width: 640px) {
+  .hero-cta-row { position: relative; }
+  .home-arch-group { position: static; }
+  .hero-section .dl-arch-popover { top: 100%; }
+  .site-header-inner { gap: 0.5rem; padding-inline: 1rem; }
+  .site-header-controls { gap: 0.2rem; }
+  .header-download-pill { padding-inline: 0.7rem; white-space: nowrap; }
+}
+
+@media (max-width: 480px) {
+  .language-menu-current, .language-menu-chevron { display: none; }
+  .language-menu-trigger { padding-inline: 0.45rem; }
+  .language-menu-panel { position: fixed; top: 4.25rem; right: 1rem; max-width: calc(100vw - 2rem); }
+  .site-brand { gap: 0.4rem; font-size: 0.9rem; }
+}
+
+@media (max-width: 365px) {
+  .site-brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; }
 }

@@ -31,7 +31,8 @@ const REQUIRED_ASSET_MATCHERS = [
 ];
 
 const TARGET_PLATFORMS = [
-  { os: 'darwin', arch: 'universal', platform: 'macOS' },
+  { os: 'darwin', arch: 'arm64', platform: 'macOS Apple Silicon' },
+  { os: 'darwin', arch: 'amd64', platform: 'macOS Intel' },
   { os: 'windows', arch: 'amd64', platform: 'Windows' },
   { os: 'linux', arch: 'amd64', platform: 'Linux AMD64' },
   { os: 'linux', arch: 'arm64', platform: 'Linux ARM64' }
@@ -136,7 +137,11 @@ function assertVersionAligned(manifestVersion, releaseTag, latestTxtVersion) {
 }
 
 function selectPlatformAssets(manifestAssets, releaseAssetMap) {
-  return TARGET_PLATFORMS.map((target) => {
+  // 重建历史标签时，旧清单没有分片。新版少任意一个分片都应阻止部署。
+  const hasMacSlices = manifestAssets.some((item) => item.os === 'darwin' && ['arm64', 'amd64'].includes(item.arch))
+    || [...releaseAssetMap.keys()].some((name) => /^XXTLanControl-macos-(arm64|amd64)-v/.test(name));
+  const targets = TARGET_PLATFORMS.filter((target) => target.os !== 'darwin' || hasMacSlices);
+  return targets.map((target) => {
     const asset = manifestAssets.find((item) => item.os === target.os && item.arch === target.arch);
     if (!asset) {
       throw new Error(`Missing manifest asset for platform: ${target.platform} (${target.os}/${target.arch})`);

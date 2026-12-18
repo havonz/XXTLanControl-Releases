@@ -1,0 +1,49 @@
+---
+interface Props {
+  os: 'macos' | 'linux';
+  options: { label: string; asset?: { downloadUrl: string; sizeBytes: number } }[];
+  home?: boolean;
+}
+
+const { os, options, home = false } = Astro.props;
+---
+
+<details class:list={['dl-arch-group', { 'home-arch-group': home }]} name="download-architecture" hidden={home}>
+  <summary class={home ? 'pill-btn pill-btn-primary' : 'dl-platform-row'} data-os-row={os}>
+    <slot />
+    <svg viewBox="0 0 16 16" class="dl-chevron-svg" aria-hidden="true">
+      <path d="m4 6 4 4 4-4" />
+    </svg>
+  </summary>
+  <div class="dl-arch-popover">
+    {options.map(({ label, asset }) => asset && (
+      <a href={asset.downloadUrl} target="_blank" rel="noopener noreferrer" class="dl-arch-item">
+        <span>{label}</span>
+        <span class="dl-arch-right">
+          {asset.sizeBytes > 0 && <span class="dl-row-size">{(asset.sizeBytes / (1024 * 1024)).toFixed(1)} MB</span>}
+          <svg viewBox="0 0 24 24" class="dl-arrow-svg" aria-hidden="true">
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+            <path d="M7 11l5 5l5 -5" />
+            <path d="M12 4l0 12" />
+          </svg>
+        </span>
+      </a>
+    ))}
+  </div>
+</details>
+
+<script>
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>('.dl-arch-group')) {
+    document.addEventListener('click', (event) => {
+      if (menu.open && event.target instanceof Element && (!menu.contains(event.target) || event.target.closest('a'))) {
+        menu.open = false;
+      }
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+  }
+</script>

@@ -1,0 +1,39 @@
+---
+import ArchitecturePicker from './ArchitecturePicker.astro';
+import { macArm64, macAmd64, macDownloads } from '../data/downloads';
+import { siteCopy, type SiteLocale } from '../i18n';
+
+interface Props {
+  locale: SiteLocale;
+  downloadPageHref: string;
+}
+
+const { locale, downloadPageHref } = Astro.props;
+const text = siteCopy[locale];
+---
+
+<div class="hero-cta-row">
+  <a
+    href={downloadPageHref}
+    class="pill-btn pill-btn-primary"
+    data-smart-download
+    data-detected-tpl={text.heroDownloadDetected}
+  >
+    <svg viewBox="0 0 24 24" class="pill-btn-svg" aria-hidden="true">
+      <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+      <path d="M7 11l5 5l5 -5" />
+      <path d="M12 4l0 12" />
+    </svg>
+    <span data-smart-download-label>{text.heroDownloadNow}</span>
+  </a>
+  {macArm64 && macAmd64 && (
+    <ArchitecturePicker os="macos" options={macDownloads} home>
+      {text.heroDownloadDetected.replace('{platform}', text.dlMacLabel)}
+    </ArchitecturePicker>
+  )}
+
+  <a href={downloadPageHref} class="pill-btn pill-btn-outline">
+    <span>{text.heroAllDownloads}</span>
+    <span aria-hidden="true">→</span>
+  </a>
+</div>
